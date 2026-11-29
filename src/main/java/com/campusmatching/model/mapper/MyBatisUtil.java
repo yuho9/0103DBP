@@ -18,7 +18,8 @@ public class MyBatisUtil {
             Environment env = new Environment("campus", new JdbcTransactionFactory(), new ConnectionManagerDataSource());
             Configuration config = new Configuration(env);
            // config.setLogImpl(org.apache.ibatis.logging.stdout.StdOutImpl.class);
-            config.addMapper(ProjectMapper.class);  
+            config.addMapper(ProjectMapper.class); 
+            config.addMapper(MemberMapper.class); 
             factory = new SqlSessionFactoryBuilder().build(config);
         }
         return factory;
