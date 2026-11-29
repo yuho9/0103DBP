@@ -100,7 +100,7 @@ public class MemberListController implements Controller {
     private static final java.util.Map<String, String[]> SUB_NAMES = new java.util.HashMap<>();
     static {
         SUB_NAMES.put("스터디", new String[] { "알고리즘 / 코딩테스트", "어학 / 자격증", "CS 지식", "자유 / 기타" });
-        SUB_NAMES.put("학교 팀플", new String[] { "소시개", "데베개" });
+        SUB_NAMES.put("학교 팀플", new String[] { "소시개", "데베프" });
         SUB_NAMES.put("프로젝트", new String[] { "웹", "앱", "게임" });
     }
 

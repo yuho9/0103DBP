@@ -124,7 +124,7 @@ if (members == null) {
 							<span class="tag-picked-label">학교 팀플</span> <label class="opt"><input
 								type="checkbox" name="wantProject" form="searchForm" value="소시개"><span>소시개</span></label>
 							<label class="opt"><input type="checkbox"
-								name="wantProject" form="searchForm" value="데베개"><span>데베개</span></label>
+								name="wantProject" form="searchForm" value="데베프"><span>데베프</span></label>
 						</div>
 						<div class="tag-picked">
 							<span class="tag-picked-label">프로젝트</span> <label class="opt"><input
