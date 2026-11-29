@@ -39,6 +39,8 @@ public class RequestMapping {
         mapping.put("/myproject/mission-workflow", new MissionWorkflowController());
         mapping.put("/myproject/schedule", new ScheduleController());
         mapping.put("/projects/apply", new ProjectApplyController());
+        mapping.put("/matching/propose", new TeamProposalController());
+        
     }
 
     public Controller findController(String uri) {
