@@ -1,5 +1,6 @@
 package com.campusmatching.controller;
 
+import java.time.LocalDate;
 import java.sql.SQLException;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -16,6 +17,7 @@ import com.campusmatching.model.domain.Category;
 import com.campusmatching.model.domain.Project;
 import com.campusmatching.model.domain.ProjectSearchCondition;
 import com.campusmatching.model.domain.Tag;
+import com.campusmatching.model.domain.ProjectStatus;
 
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -70,10 +72,16 @@ public class ProjectListController implements Controller {
         try {
             List<Project> found = projectSearchDAO.search(cond);   
             List<ProjectCard> cards = new ArrayList<>();
-
+            
+            LocalDate today = LocalDate.now();
+            
             for (Project p : found) {
                 long pid = p.getProjectId();
 
+                if (p.getRecruitmentEnd() != null && p.getRecruitmentEnd().isBefore(today)) continue;
+                
+                if (p.getStatus() != null && p.getStatus() != ProjectStatus.RECRUITING) continue;
+                
                 if (!modes.isEmpty()) {
                     String mt = (p.getMeetingType() == null) ? "" : p.getMeetingType().name();
                     if (!modes.contains(mt)) continue;
@@ -89,6 +97,7 @@ public class ProjectListController implements Controller {
 
                 List<Tag> projectTags = tagDAO.findByProjectId(pid);
                 int active = projectDAO.countActiveMembers(pid);
+                if (active >= p.getMaxMembers()) continue;  
                 int scrapCount = scrapDAO.countByProject(pid);
                 boolean scrapped = (userId != null) && scrapDAO.exists(userId, pid);
 
