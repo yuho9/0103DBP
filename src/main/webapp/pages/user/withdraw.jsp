@@ -105,7 +105,7 @@
                         회원 탈퇴
                     </button>
 
-                    <a href="${pageContext.request.contextPath}/pages/user/mypage.jsp"
+                    <a href="${pageContext.request.contextPath}/mypage"
                        class="withdraw-cancel">
                         취소
                     </a>

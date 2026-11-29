@@ -1,6 +1,8 @@
 
 package com.campusmatching.model.service;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -14,62 +16,78 @@ import com.campusmatching.model.domain.Profile;
 public class ProfileManager {
 
     private final ProfileDAO profileDAO = new ProfileDAO();
+    private final ProfileImageStorage imageStorage = new ProfileImageStorage();
 
+    public Profile findByUserId(Long userId) throws SQLException {
 
-public Profile findByUserId(Long userId) throws SQLException {
-    if (userId == null || userId <= 0) {
-        throw new IllegalArgumentException(
-                "올바르지 않은 사용자 ID입니다."
-        );
+        if (userId == null || userId <= 0) {
+            throw new IllegalArgumentException(
+                    "올바르지 않은 사용자 ID입니다."
+            );
+        }
+
+        Profile profile = profileDAO.findByUserId(userId);
+
+        if (profile != null) {
+
+            profile.setImageUrl(null);
+
+            String imagePath = profile.getImageFilePath();
+
+            if (imagePath != null && !imagePath.isBlank()) {
+
+                try {
+
+                    Path file = imageStorage.getFile(imagePath);
+
+                    if (Files.isRegularFile(file) && Files.isReadable(file)) {
+                        profile.setImageUrl("/profile/image?userId=" + userId);
+                    }
+
+                } catch (IllegalArgumentException e) {
+                    profile.setImageUrl(null);
+                }
+            }
+        }
+
+        return profile;
     }
 
-    Profile profile = profileDAO.findByUserId(userId);
+    public Profile findOrInitializeByUserId(Long userId)
+            throws SQLException {
 
-    if (profile != null
-            && profile.getImageFilePath() != null
-            && !profile.getImageFilePath().isBlank()) {
+        Profile profile = findByUserId(userId);
 
-        profile.setImageUrl("/profile/image?userId=" + userId);
+        if (profile == null) {
+
+            profile = new Profile();
+            profile.setUserId(userId);
+            profile.setNickname(NicknameGenerator.generate());
+
+            saveOrUpdate(profile);
+
+            return findByUserId(userId);
+        }
+
+        if (profile.getNickname() == null
+                || profile.getNickname().isBlank()) {
+
+            profile.setNickname(NicknameGenerator.generate());
+
+            saveOrUpdate(profile);
+
+            return findByUserId(userId);
+        }
+
+        return profile;
     }
-
-    return profile;
-}
-
-    
-
-public Profile findOrInitializeByUserId(Long userId)
-        throws SQLException {
-
-    Profile profile = findByUserId(userId);
-
-    if (profile == null) {
-        profile = new Profile();
-        profile.setUserId(userId);
-        profile.setNickname(NicknameGenerator.generate());
-
-        saveOrUpdate(profile);
-
-        return findByUserId(userId);
-    }
-
-    if (profile.getNickname() == null
-            || profile.getNickname().isBlank()) {
-
-        profile.setNickname(NicknameGenerator.generate());
-
-        saveOrUpdate(profile);
-
-        return findByUserId(userId);
-    }
-
-    return profile;
-}
-
 
     public boolean saveOrUpdate(Profile profile) throws SQLException {
+
         if (profile == null
                 || profile.getUserId() == null
                 || profile.getUserId() <= 0) {
+
             throw new IllegalArgumentException(
                     "프로필 정보가 올바르지 않습니다."
             );
@@ -77,12 +95,8 @@ public Profile findOrInitializeByUserId(Long userId)
 
         String nickname = normalize(profile.getNickname());
         String major = normalize(profile.getMajor());
-        String desiredPosition = normalize(
-                profile.getDesiredPosition()
-        );
-        String desiredProject = normalize(
-                profile.getDesiredProject()
-        );
+        String desiredPosition = normalize(profile.getDesiredPosition());
+        String desiredProject = normalize(profile.getDesiredProject());
 
         if (nickname.length() > 30) {
             throw new IllegalArgumentException(
@@ -120,7 +134,9 @@ public Profile findOrInitializeByUserId(Long userId)
         Set<String> uniqueSkills = new HashSet<>();
 
         if (profile.getSkills() != null) {
+
             for (String value : profile.getSkills()) {
+
                 String skill = normalize(value);
 
                 if (skill.isBlank()) {
@@ -150,13 +166,19 @@ public Profile findOrInitializeByUserId(Long userId)
         profile.setNickname(
                 nickname.isBlank() ? NicknameGenerator.generate() : nickname
         );
-        profile.setMajor(major.isBlank() ? null : major);
+
+        profile.setMajor(
+                major.isBlank() ? null : major
+        );
+
         profile.setDesiredPosition(
                 desiredPosition.isBlank() ? null : desiredPosition
         );
+
         profile.setDesiredProject(
                 desiredProject.isBlank() ? null : desiredProject
         );
+
         profile.setSkills(normalizedSkills);
 
         return profileDAO.saveOrUpdate(profile);

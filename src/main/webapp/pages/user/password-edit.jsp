@@ -113,7 +113,7 @@
                         비밀번호 변경
                     </button>
 
-                    <a href="${pageContext.request.contextPath}/pages/user/mypage.jsp"
+                    <a href="${pageContext.request.contextPath}/mypage"
                        class="password-cancel-btn">
                         취소
                     </a>
