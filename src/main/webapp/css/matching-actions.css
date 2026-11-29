@@ -1,0 +1,26 @@
+@charset "UTF-8";
+/* 기존 matching-pages.css의 레이아웃은 그대로 유지한다. */
+.matching-page .workspace-intro .project-create-row { display:flex; justify-content:flex-end; margin-top:16px; }
+.matching-page .project-create-row .btn { display:inline-flex; align-items:center; padding:13px 19px; border:1px solid var(--burgundy,#570C28); border-radius:10px; background:var(--burgundy,#570C28); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
+.matching-page .project-create-row .btn:hover { background:var(--burgundy-hover,#75183C); }
+.matching-page .panel-list .card-actions a.btn { display:inline-flex; align-items:center; padding:9px 14px; border:1px solid var(--border,#DED8D2); border-radius:9px; background:#fff; color:var(--burgundy,#570C28); font-size:13px; font-weight:700; text-decoration:none; }
+.matching-page .panel-list .card-actions form { margin:0; }
+.matching-page .panel-list .card-actions button:disabled { opacity:.45; cursor:not-allowed; }
+.matching-page .demo-tools .demo-project { margin:12px 0 0; color:var(--text,#171717); font-size:13px; font-weight:700; }
+.matching-page .demo-tools .btn.primary { background:var(--burgundy,#570C28); border-color:var(--burgundy,#570C28); color:#fff; }
+.matching-page .demo-tools .btn.danger { color:#A33A49; border-color:#E5C6CD; }
+
+.matching-page .clickable-project {
+    position: relative;
+    cursor: pointer;
+}
+
+.matching-page .clickable-project:hover {
+    border-color: var(--burgundy, #570C28);
+}
+
+.matching-page .clickable-project .dashboard-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}

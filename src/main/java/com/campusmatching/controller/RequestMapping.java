@@ -30,6 +30,9 @@ public class RequestMapping {
         mapping.put("/projects", new ProjectListController());
         mapping.put("/projects/detail", new ProjectDetailController());
         mapping.put("/projects/scrap", new ProjectScrapController());
+        mapping.put("/my-projects", new MyProjectsController());
+        mapping.put("/matching/leader", new MatchingPageController("leader"));
+        mapping.put("/matching/member", new MatchingPageController("member"));
         mapping.put("/members", new MemberListController());
         mapping.put("/members/scrap", new MemberScrapController());
         mapping.put("/", new HomeController());

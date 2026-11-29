@@ -6,13 +6,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.campusmatching.model.dao.MyPageCountsDAO;
 import com.campusmatching.model.domain.Portfolio;
 import com.campusmatching.model.domain.Profile;
 import com.campusmatching.model.service.AchievementManager;
+import com.campusmatching.model.service.MatchingManager;
 import com.campusmatching.model.service.PortfolioManager;
 import com.campusmatching.model.service.ProfileManager;
 import com.campusmatching.model.service.ProjectCountManager;
+import com.campusmatching.model.dao.MyProjectsDAO;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -29,11 +30,14 @@ public class MyPageController implements Controller {
     private final AchievementManager achievementManager =
             new AchievementManager();
 
+    private final MatchingManager matchingManager =
+            new MatchingManager();
+
     private final ProjectCountManager projectCountManager =
             new ProjectCountManager();
-
-    private final MyPageCountsDAO myPageCountsDAO =
-            new MyPageCountsDAO();
+    
+    private final MyProjectsDAO myProjectsDAO =
+            new MyProjectsDAO();
 
     @Override
     public String execute(HttpServletRequest request,
@@ -43,11 +47,14 @@ public class MyPageController implements Controller {
 
         if (session == null
                 || !(session.getAttribute("userId") instanceof Long)) {
+
             return "redirect:/login";
         }
 
         if (!"GET".equalsIgnoreCase(request.getMethod())) {
+
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+
             return null;
         }
 
@@ -56,6 +63,7 @@ public class MyPageController implements Controller {
         Profile profile = profileManager.findOrInitializeByUserId(userId);
 
         if (profile == null) {
+
             profile = new Profile();
             profile.setUserId(userId);
         }
@@ -66,7 +74,9 @@ public class MyPageController implements Controller {
                 new ArrayList<>(portfolioManager.findByOwnerId(userId));
 
         portfolios.sort((a, b) -> {
+
             if (a.isMain() != b.isMain()) {
+
                 return a.isMain() ? -1 : 1;
             }
 
@@ -93,6 +103,7 @@ public class MyPageController implements Controller {
                 achievementManager.getScrapReceivedCount(userId)
         );
 
+        myProjectsDAO.refreshExpiredProjects(userId);
         Map<String, Integer> projectCounts = new HashMap<>();
 
         projectCounts.put(
@@ -114,7 +125,7 @@ public class MyPageController implements Controller {
 
         request.setAttribute(
                 "matchingCounts",
-                myPageCountsDAO.getMatchingCounts(userId)
+                matchingManager.getMatchingCounts(userId)
         );
 
         return "/pages/user/mypage.jsp";
