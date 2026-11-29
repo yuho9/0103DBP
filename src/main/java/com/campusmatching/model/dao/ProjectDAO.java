@@ -80,6 +80,21 @@ public class ProjectDAO {
         }
     }
 
+    public boolean hasActiveApplication(long userId, long projectId) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM application "
+                   + "WHERE project_id = ? AND applicant_id = ? "
+                   + "AND status IN ('PENDING', 'REVIEWING', 'ACCEPTED')";
+        JDBCUtil jdbc = new JDBCUtil();
+        jdbc.setSqlAndParameters(sql, new Object[] { projectId, userId });
+        try {
+            ResultSet rs = jdbc.executeQuery();
+            if (rs == null) throw new SQLException("쿼리 실행 실패: " + sql);
+            return rs.next() && rs.getInt(1) > 0;
+        } finally {
+            jdbc.close();
+        }
+    }
+    
     public List<Project> search(ProjectSearchCondition cond) throws SQLException {
         StringBuilder sql = new StringBuilder("SELECT * FROM project p WHERE 1 = 1 ");
         List<Object> param = new ArrayList<>();
