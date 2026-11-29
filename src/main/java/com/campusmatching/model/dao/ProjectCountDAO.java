@@ -28,14 +28,14 @@ public class ProjectCountDAO {
                 SELECT COUNT(*)
                 FROM PROJECT P
                 WHERE P.STATUS = 'IN_PROGRESS'
-                  AND P.OWNER_ID <> ?
-                  AND EXISTS (
+                  AND (P.OWNER_ID = ?
+                  OR EXISTS (
                       SELECT 1
                       FROM PROJECT_MEMBER PM
                       WHERE PM.PROJECT_ID = P.PROJECT_ID
                         AND PM.USER_ID = ?
                         AND PM.STATUS = 'ACTIVE'
-                  )
+                  ))
                 """;
 
         return count(sql, userId, userId);

@@ -417,7 +417,8 @@
 
 				<button type="button" class="status row between"
 					data-go="created-projects"
-					onclick="location.href='${pageContext.request.contextPath}/pages/project/my-projects.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/my-projects?tab=created'">
 
 					<span>생성한 프로젝트</span> <b><c:out
 							value="${projectCounts.created}" default="0" /></b>
@@ -426,7 +427,8 @@
 
 				<button type="button" class="status row between"
 					data-go="participating-projects"
-					onclick="location.href='${pageContext.request.contextPath}/pages/project/my-projects.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/my-projects?tab=joined'">
 
 					<span>참여중인 프로젝트</span> <b><c:out
 							value="${projectCounts.participating}" default="0" /></b>
@@ -435,7 +437,8 @@
 
 				<button type="button" class="status row between"
 					data-go="completed-projects"
-					onclick="location.href='${pageContext.request.contextPath}/pages/project/my-projects.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/my-projects?tab=completed'">
 
 					<span>종료된 프로젝트</span> <b><c:out
 							value="${projectCounts.completed}" default="0" /></b>
@@ -450,7 +453,8 @@
 
 				<button type="button" class="status row between"
 					data-go="project-applicants"
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-leader.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/matching/leader?tab=applicants'">
 
 					<span>내 프로젝트 지원자</span> <b><c:out
 							value="${matchingCounts.applicants}" default="0" /></b>
@@ -459,7 +463,8 @@
 
 				<button type="button" class="status row between"
 					data-go="sent-proposals"
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-leader.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/matching/leader?tab=sent'">
 
 					<span>보낸 팀원 제안</span> <b><c:out
 							value="${matchingCounts.sentProposals}" default="0" /></b>
@@ -470,7 +475,8 @@
 
 				<button type="button" class="status row between"
 					data-go="applied-projects"
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-member.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/matching/member?tab=applied'">
 
 					<span>지원한 프로젝트</span> <b><c:out
 							value="${matchingCounts.appliedProjects}" default="0" /></b>
@@ -479,7 +485,8 @@
 
 				<button type="button" class="status row between"
 					data-go="received-proposals"
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-member.jsp'">
+
+					onclick="location.href='${pageContext.request.contextPath}/matching/member?tab=received'">
 
 					<span>받은 팀원 제안</span> <b><c:out
 							value="${matchingCounts.receivedProposals}" default="0" /></b>
@@ -509,7 +516,8 @@
 				<div class="section">
 
 					<a class="mypage-account-link danger"
-						href="${pageContext.request.contextPath}/mypage/withdraw""> 회원
+
+						href="${pageContext.request.contextPath}/mypage/withdraw"> 회원
 
 						탈퇴 </a>
 

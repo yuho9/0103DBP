@@ -1,5 +1,13 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%-- 매칭관리(참여자) UI. 실제 조회/저장/인증은 팀의 Servlet/DAO와 연결 필요 --%>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<% if (request.getAttribute("matchingList") == null) {
+    String requestedTab = request.getParameter("tab");
+    String suffix = "?tab=received";
+    response.sendRedirect(request.getContextPath() + "/matching/member"
+        + ("received".equals(requestedTab) ? suffix : ""));
+    return;
+} %>
+
 <% String base = request.getContextPath(); %>
 <!DOCTYPE html>
 <html lang="ko">
@@ -8,19 +16,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>매칭관리 - 팀원 | 팀플 매칭</title>
 
-    <%-- 팀 공통 디자인과 이 화면의 전용 레이아웃 --%>
+    
     <link rel="stylesheet" href="<%= base %>/css/common.css">
     <link rel="stylesheet" href="<%= base %>/css/matching-pages.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/matching-actions.css">
 
-    <%-- 기존 탭/목록 동작 유지를 위해 원래 스크립트 참조를 남김.
-         실제로 해당 경로에 파일이 존재하는지 확인해야 함. --%>
-    <script src="<%= base %>/assets/js/demo-data.js" defer></script>
-    <script src="<%= base %>/assets/js/common.js" defer></script>
-    <script src="<%= base %>/assets/js/matching.js" defer></script>
+    
+    
+    
+    
 </head>
 <body class="matching-page layout-page" data-matching-mode="member">
 
-    <%-- 유호연님 등이 작성한 팀 공통 헤더를 그대로 재사용 --%>
+    
     <jsp:include page="../common/header.jsp" />
 
     <main class="workspace" id="main-content">
@@ -29,20 +37,20 @@
 
             <div class="sidebar-section">
                 <h2 class="sidebar-title">내 프로젝트</h2>
-                <a class="sidebar-link" href="<%= base %>/pages/project/my-projects.jsp?tab=created">생성한 프로젝트</a>
-                <a class="sidebar-link" href="<%= base %>/pages/project/my-projects.jsp?tab=joined">참여중 프로젝트</a>
-                <a class="sidebar-link" href="<%= base %>/pages/project/my-projects.jsp?tab=completed">종료된 프로젝트</a>
+                <a class="sidebar-link" href="<%= base %>/my-projects?tab=created">생성한 프로젝트</a>
+                <a class="sidebar-link" href="<%= base %>/my-projects?tab=joined">참여중 프로젝트</a>
+                <a class="sidebar-link" href="<%= base %>/my-projects?tab=completed">종료된 프로젝트</a>
             </div>
 
             <div class="sidebar-section">
                 <h2 class="sidebar-title">매칭관리</h2>
                 <h3 class="sidebar-subtitle">프로젝트 운영자</h3>
-                <a class="sidebar-link" href="<%= base %>/pages/matching/matching-leader.jsp?tab=applicants">내 프로젝트 지원자</a>
-                <a class="sidebar-link" href="<%= base %>/pages/matching/matching-leader.jsp?tab=sent">보낸 팀원 제안</a>
+                <a class="sidebar-link" href="<%= base %>/matching/leader?tab=applicants">내 프로젝트 지원자</a>
+                <a class="sidebar-link" href="<%= base %>/matching/leader?tab=sent">보낸 팀원 제안</a>
 
                 <h3 class="sidebar-subtitle">프로젝트 참여자</h3>
-                <a class="sidebar-link" data-side-tab="applied" href="<%= base %>/pages/matching/matching-member.jsp?tab=applied">지원한 프로젝트</a>
-                <a class="sidebar-link" data-side-tab="received" href="<%= base %>/pages/matching/matching-member.jsp?tab=received">받은 팀원 제안</a>
+                <a class="sidebar-link ${activeTab eq 'applied' ? 'active' : ''}" data-side-tab="applied" href="<%= base %>/matching/member?tab=applied">지원한 프로젝트</a>
+                <a class="sidebar-link ${activeTab eq 'received' ? 'active' : ''}" data-side-tab="received" href="<%= base %>/matching/member?tab=received">받은 팀원 제안</a>
             </div>
         </aside>
 
@@ -54,20 +62,55 @@
                     <p>지원한 프로젝트와 받은 팀원 제안을 확인하세요.</p>
                 </div>
 
-                <div class="tabs" role="tablist" aria-label="팀원 매칭관리 분류">
-                    <button class="tab" role="tab" type="button" data-tab="applied" aria-controls="matching-list">
-                        지원한 프로젝트 <span class="tab-count" data-count="applied">0</span>
-                    </button>
-                    <button class="tab" role="tab" type="button" data-tab="received" aria-controls="matching-list">
-                        받은 팀원 제안 <span class="tab-count" data-count="receivedOffers">0</span>
-                    </button>
+    <nav class="tabs" aria-label="매칭관리 분류">
+      <a class="tab <%= "applied".equals(request.getAttribute("activeTab")) ? "active" : "" %>" href="<%= base %>/matching/member?tab=applied">지원한 프로젝트 <span class="tab-count"><c:out value="${matchingCounts.appliedProjects}" /></span></a>
+      <a class="tab <%= "received".equals(request.getAttribute("activeTab")) ? "active" : "" %>" href="<%= base %>/matching/member?tab=received">받은 팀원 제안 <span class="tab-count"><c:out value="${matchingCounts.receivedProposals}" /></span></a>
+    </nav>
+                <c:if test="${param.result eq 'success'}"><p class="helper-strip" role="status">처리 결과가 저장되었습니다.</p></c:if>
+    <c:if test="${param.result eq 'unavailable'}"><p class="helper-strip" role="alert">처리할 수 없습니다. 이미 처리되었거나 모집 상태, 정원, 권한을 확인해 주세요.</p></c:if>
+    <div class="panel-list" id="matching-list">
+      <c:choose>
+        <c:when test="${empty matchingList}">
+          <div class="empty"><strong>${activeTab eq 'applicants' ? '내 프로젝트 지원자' : activeTab eq 'sent' ? '보낸 팀원 제안' : activeTab eq 'applied' ? '지원한 프로젝트' : '받은 팀원 제안'} 목록이 없습니다.</strong><span>새로운 활동이 등록되면 여기에서 확인할 수 있습니다.</span></div>
+        </c:when>
+        <c:otherwise>
+          <c:forEach var="item" items="${matchingList}">
+            <article class="data-card matching-card">
+              <div>
+                <div class="card-head"><span class="status"><c:out value="${item.statusLabel}" /></span>
+                  <span class="small text-muted"><c:out value="${item.date}" /></span></div>
+                <h2><c:out value="${item.title}" /></h2>
+                <p class="card-meta">${activeTab eq 'applicants' ? '지원자' : activeTab eq 'sent' ? '제안 대상' : activeTab eq 'applied' ? '프로젝트 운영자' : '제안한 운영자'}: <c:out value="${item.userName}" /></p>
+                <div class="card-detail">
+                  <c:choose><c:when test="${not empty item.message}"><c:out value="${item.message}" /></c:when><c:otherwise>작성된 메시지가 없습니다.</c:otherwise></c:choose>
                 </div>
-
-                <div class="panel-list" id="matching-list" role="tabpanel" aria-live="polite"></div>
-                <div class="helper-strip">
-                    프로젝트 지원 결과를 확인하고 받은 팀원 제안에 수락 또는 거절로 답변할 수 있습니다.
-                    (현재는 예시 데이터 시연 화면)
-                </div>
+                <c:if test="${item.actionable}">
+                  <form class="card-actions" method="post" action="${pageContext.request.contextPath}/matching/member" onsubmit="return confirm('선택한 내용으로 처리하시겠습니까?');">
+                    <input type="hidden" name="tab" value="${activeTab}">
+                    <input type="hidden" name="id" value="${item.id}">
+                    <input type="hidden" name="projectId" value="${item.projectId}">
+                    <input type="hidden" name="token" value="${sessionScope.matchingToken}">
+                    <button type="submit" name="decision" value="ACCEPTED" class="btn primary small">수락</button>
+                    <button type="submit" name="decision" value="REJECTED" class="btn danger small">거절</button>
+                  </form>
+                </c:if>
+                <c:if test="${not item.actionable}">
+                  <p class="status-note"><c:choose>
+                    <c:when test="${item.status eq 'ACCEPTED'}">수락 완료된 항목입니다.</c:when>
+                    <c:when test="${item.status eq 'REJECTED'}">거절 처리된 항목입니다.</c:when>
+                    <c:when test="${item.status eq 'CANCELED'}">취소된 항목입니다.</c:when>
+                    <c:when test="${activeTab eq 'applicants' or activeTab eq 'received'}">현재 처리할 수 없는 요청입니다.</c:when>
+                    <c:otherwise>상대방의 답변을 기다리고 있습니다.</c:otherwise>
+                  </c:choose></p>
+                </c:if>
+              </div>
+              <div class="matching-person"><h3>${activeTab eq 'applicants' ? '지원자 정보' : activeTab eq 'sent' ? '제안받은 팀원' : activeTab eq 'applied' ? '프로젝트 정보' : '운영자 정보'}</h3><p class="person-name"><c:out value="${item.userName}" /></p><p><c:out value="${item.skills}" default="등록된 기술 없음" /></p><c:if test="${not empty item.position}"><p class="card-footnote"><c:out value="${item.position}" /></p></c:if></div>
+            </article>
+          </c:forEach>
+        </c:otherwise>
+      </c:choose>
+    </div>
+                <div class="helper-strip">프로젝트 지원 결과를 확인하고 받은 팀원 제안에 수락 또는 거절로 답변할 수 있습니다.</div>
             </div>
         </section>
     </main>
