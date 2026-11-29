@@ -1,3 +1,4 @@
+
 package com.campusmatching.model.mapper;
 
 import org.apache.ibatis.mapping.Environment;
@@ -17,9 +18,11 @@ public class MyBatisUtil {
         if (factory == null) {
             Environment env = new Environment("campus", new JdbcTransactionFactory(), new ConnectionManagerDataSource());
             Configuration config = new Configuration(env);
-           // config.setLogImpl(org.apache.ibatis.logging.stdout.StdOutImpl.class);
-            config.addMapper(ProjectMapper.class); 
-            config.addMapper(MemberMapper.class); 
+            // config.setLogImpl(org.apache.ibatis.logging.stdout.StdOutImpl.class);
+            config.addMapper(ProjectMapper.class);
+            config.addMapper(MemberMapper.class);
+            config.addMapper(HomeRecommendationMapper.class);
+            config.addMapper(MyPageCountsMapper.class);
             factory = new SqlSessionFactoryBuilder().build(config);
         }
         return factory;
