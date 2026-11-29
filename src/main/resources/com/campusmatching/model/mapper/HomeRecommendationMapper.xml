@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campusmatching.model.mapper.HomeRecommendationMapper">
+
+    <select id="findRecruitingProjects" resultType="map">
+        SELECT P.PROJECT_ID AS "projectId",
+               P.OWNER_ID AS "ownerId",
+               P.TITLE AS "title",
+               P.DESCRIPTION AS "description",
+               P.MAX_MEMBERS AS "maxMembers",
+               TO_CHAR(P.RECRUITMENT_END, 'MM.DD') AS "recruitmentEndText",
+               (SELECT COUNT(*)
+                FROM PROJECT_MEMBER PM
+                WHERE PM.PROJECT_ID = P.PROJECT_ID
+                  AND PM.STATUS = 'ACTIVE') AS "activeMemberCount"
+        FROM PROJECT P
+        WHERE P.STATUS = 'RECRUITING'
+        <if test="userId != null">
+            AND P.OWNER_ID != #{userId}
+        </if>
+    </select>
+
+    <select id="findPublicMainMembers" resultType="map">
+        SELECT PR.USER_ID AS "userId",
+               PR.NICKNAME AS "nickname",
+               PR.DESIRED_POSITION AS "desiredPosition",
+               PR.DESIRED_PROJECT AS "desiredProject",
+               PF.PORTFOLIO_ID AS "portfolioId",
+               PF.TITLE AS "portfolioTitle",
+               PF.DESCRIPTION AS "description"
+        FROM PROFILE PR
+        JOIN PORTFOLIO PF ON PF.OWNER_ID = PR.USER_ID
+        WHERE PF.IS_PUBLIC = 'Y'
+          AND PF.IS_MAIN = 'Y'
+        <if test="userId != null">
+            AND PR.USER_ID != #{userId}
+        </if>
+    </select>
+
+    <select id="findProfileSkills" parameterType="long" resultType="string">
+        SELECT PS.SKILL_NAME
+        FROM PROFILE_SKILL PS
+        JOIN PROFILE PR ON PR.PROFILE_ID = PS.PROFILE_ID
+        WHERE PR.USER_ID = #{userId}
+    </select>
+
+    <select id="countMemberScrap" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM MEMBER_SCRAP
+        WHERE USER_ID = #{userId}
+          AND TARGET_USER_ID = #{targetUserId}
+    </select>
+
+    <select id="findPortfolioInterests" parameterType="long" resultType="map">
+        SELECT TITLE AS "title", DESCRIPTION AS "description"
+        FROM PORTFOLIO
+        WHERE OWNER_ID = #{userId}
+        ORDER BY IS_MAIN DESC, PORTFOLIO_ID DESC
+    </select>
+
+    <select id="findProjectInterests" parameterType="long" resultType="map">
+        SELECT TITLE AS "title", DESCRIPTION AS "description"
+        FROM PROJECT
+        WHERE OWNER_ID = #{userId}
+          AND STATUS = 'RECRUITING'
+        ORDER BY PROJECT_ID DESC
+    </select>
+
+</mapper>
