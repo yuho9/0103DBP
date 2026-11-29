@@ -53,10 +53,12 @@ public class ProjectDetailController implements Controller {
             int activeMemberCount = projectDAO.countActiveMembers(projectId);
 
             boolean scrapped = false;
+            boolean applied = false;
             HttpSession session = request.getSession(false);
             if (session != null && session.getAttribute(SESSION_USER_ID) != null) {
                 long userId = ((Number) session.getAttribute(SESSION_USER_ID)).longValue();
                 scrapped = scrapDAO.exists(userId, projectId);
+                applied = projectDAO.hasActiveApplication(userId, projectId);
             }
 
             request.setAttribute("project", project);
@@ -65,6 +67,7 @@ public class ProjectDetailController implements Controller {
             request.setAttribute("tags", tags);
             request.setAttribute("activeMemberCount", activeMemberCount);
             request.setAttribute("scrapped", scrapped);
+            request.setAttribute("applied", applied);
             return VIEW;
 
         } catch (SQLException e) {

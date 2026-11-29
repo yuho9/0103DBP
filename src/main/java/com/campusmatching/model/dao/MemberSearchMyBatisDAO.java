@@ -12,11 +12,6 @@ import com.campusmatching.model.domain.MemberSummary;
 import com.campusmatching.model.mapper.MemberMapper;
 import com.campusmatching.model.mapper.MyBatisUtil;
 
-/**
- * 팀원 탐색(목록·검색)을 MyBatis 로 처리하는 DAO.
- * 팀원 상세 조회·스크랩 등은 기존 JDBC DAO(MemberSearchDAO, MemberScrapDAO)가 그대로 맡는다 (JDBC + MyBatis 병행).
- * 검색 결과는 MemberSearchDAO.search 와 같다.
- */
 public class MemberSearchMyBatisDAO {
 
     public List<MemberSummary> search(MemberSearchCondition cond) throws SQLException {
@@ -38,7 +33,6 @@ public class MemberSearchMyBatisDAO {
         return (s == null || s.trim().isEmpty()) ? null : s.trim();
     }
 
-    /** 기술 태그 정리 (TagDAO.normalize 규칙, 대소문자 무시 중복 제거) 후 대문자로 변환 */
     private List<String> distinctTags(List<String> input) {
         List<String> result = new ArrayList<>();
         if (input == null) return result;
