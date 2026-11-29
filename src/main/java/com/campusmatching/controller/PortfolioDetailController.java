@@ -1,10 +1,11 @@
 
 package com.campusmatching.controller;
 
+import com.campusmatching.model.dao.ProfileDAO;
 import com.campusmatching.model.domain.Portfolio;
-import com.campusmatching.model.domain.User;
+import com.campusmatching.model.domain.Profile;
+import com.campusmatching.model.service.AchievementManager;
 import com.campusmatching.model.service.PortfolioManager;
-import com.campusmatching.model.service.UserManager;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,7 +14,8 @@ import jakarta.servlet.http.HttpSession;
 public class PortfolioDetailController implements Controller {
 
     private final PortfolioManager portfolioManager = new PortfolioManager();
-    private final UserManager userManager = new UserManager();
+    private final ProfileDAO profileDAO = new ProfileDAO();
+    private final AchievementManager achievementManager = new AchievementManager();
 
     @Override
     public String execute(HttpServletRequest request,
@@ -69,8 +71,10 @@ public class PortfolioDetailController implements Controller {
             return null;
         }
 
+        Long ownerId = portfolio.getOwnerId();
+
         boolean isOwnerView = viewerId != null
-                && viewerId.equals(portfolio.getOwnerId());
+                && viewerId.equals(ownerId);
 
         if ("members".equals(request.getParameter("from"))) {
             fromMembers = true;
@@ -80,16 +84,33 @@ public class PortfolioDetailController implements Controller {
             fromMembers = true;
         }
 
-        User owner = userManager.findById(portfolio.getOwnerId());
+        Profile profile = profileDAO.findByUserId(ownerId);
 
-        String ownerName = owner != null
-                ? owner.getUserName()
-                : "회원";
+        if (profile == null) {
+            profile = new Profile();
+            profile.setUserId(ownerId);
+        }
 
         request.setAttribute("portfolio", portfolio);
         request.setAttribute("isOwnerView", isOwnerView);
         request.setAttribute("fromMembers", fromMembers);
-        request.setAttribute("ownerName", ownerName);
+
+        request.setAttribute("profile", profile);
+
+        request.setAttribute(
+                "projectSuccessCount",
+                achievementManager.getProjectSuccessCount(ownerId)
+        );
+
+        request.setAttribute(
+                "missionCompleteCount",
+                achievementManager.getMissionCompleteCount(ownerId)
+        );
+
+        request.setAttribute(
+                "scrapReceivedCount",
+                achievementManager.getScrapReceivedCount(ownerId)
+        );
 
         return "/pages/portfolio/portfolioDetail.jsp";
     }
