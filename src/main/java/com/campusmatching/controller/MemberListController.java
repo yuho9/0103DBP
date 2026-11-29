@@ -42,7 +42,7 @@ public class MemberListController implements Controller {
         cond.setTags(tags);
 
         if ("true".equals(request.getParameter("scrap"))) {
-            if (userId == null) {                      
+            if (userId == null) {                       
                 return "redirect:/login";
             }
             cond.setScrappedByUserId(userId);
@@ -65,7 +65,8 @@ public class MemberListController implements Controller {
             for (MemberSummary m : found) {
                 long uid = m.getUserId();
                 if (userId != null && uid == userId.longValue()) continue;                   
-                if (m.getNickname() == null || m.getNickname().trim().isEmpty()) continue;   
+                if (m.getNickname() == null || m.getNickname().trim().isEmpty()) continue;  
+                if (m.getPortfolioId() == null) continue;
                 if (!positions.isEmpty() && !matchesPosition(positions, m.getDesiredPosition())) continue;
                 if (!wantProjects.isEmpty() && !matchesProject(wantProjects, m.getDesiredProject())) continue;
 
@@ -125,11 +126,11 @@ public class MemberListController implements Controller {
         for (String w : wanted) {
             if (have.contains(w)) return true;
             String[] subs = SUB_NAMES.get(w);
-            if (subs != null) {                      
+            if (subs != null) {                       
                 for (String sub : subs) {
                     if (have.contains(sub)) return true;
                 }
-            } else {                                
+            } else {                                  
                 for (java.util.Map.Entry<String, String[]> e : SUB_NAMES.entrySet()) {
                     for (String sub : e.getValue()) {
                         if (sub.equals(w) && have.contains(e.getKey())) return true;

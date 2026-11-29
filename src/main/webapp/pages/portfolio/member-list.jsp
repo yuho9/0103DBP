@@ -40,7 +40,7 @@
 
     <div class="searchbar">
         <form id="searchForm" method="get" action="<%= ctx %>/members">
-            <input class="input" type="text" name="keyword" placeholder="닉네임 · 기술 검색">
+            <input class="input" type="text" name="keyword" placeholder="닉네임을 검색하세요.">
             <button type="submit" class="btn btn-outline">검색</button>
         </form>
     </div>
