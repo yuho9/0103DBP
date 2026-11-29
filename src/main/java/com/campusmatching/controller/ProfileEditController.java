@@ -4,7 +4,11 @@ package com.campusmatching.controller;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import com.campusmatching.model.domain.Profile;
 import com.campusmatching.model.service.ProfileImageStorage;
@@ -38,7 +42,7 @@ public class ProfileEditController implements Controller {
         Long userId = (Long) session.getAttribute("userId");
 
         if ("GET".equalsIgnoreCase(request.getMethod())) {
-        	Profile profile = profileManager.findOrInitializeByUserId(userId);
+            Profile profile = profileManager.findOrInitializeByUserId(userId);
 
             if (profile == null) {
                 profile = new Profile();
@@ -68,7 +72,6 @@ public class ProfileEditController implements Controller {
         profile.setNickname(request.getParameter("nickname"));
         profile.setMajor(request.getParameter("major"));
         profile.setDesiredPosition(request.getParameter("desiredPart"));
-        profile.setDesiredProject(request.getParameter("desiredProject"));
 
         String[] submittedSkills = request.getParameterValues("skills");
 
@@ -82,6 +85,12 @@ public class ProfileEditController implements Controller {
         boolean saved = false;
 
         try {
+            profile.setDesiredProject(
+                    normalizeDesiredProject(
+                            request.getParameter("desiredProject")
+                    )
+            );
+
             String gradeValue = request.getParameter("grade");
 
             if (gradeValue != null && !gradeValue.isBlank()) {
@@ -187,6 +196,69 @@ public class ProfileEditController implements Controller {
                 }
             }
         }
+    }
+
+    private String normalizeDesiredProject(String value) {
+        if (value == null || value.isBlank()) {
+            return "";
+        }
+
+        Map<String, String> categories = new LinkedHashMap<>();
+
+        categories.put("알고리즘 / 코딩테스트", "스터디");
+        categories.put("어학 / 자격증", "스터디");
+        categories.put("CS 지식", "스터디");
+        categories.put("자유 / 기타", "스터디");
+
+        categories.put("소시개", "학교 팀플");
+        categories.put("데베개", "학교 팀플");
+
+        categories.put("웹", "프로젝트");
+        categories.put("앱", "프로젝트");
+        categories.put("게임", "프로젝트");
+
+        Set<String> selected = new LinkedHashSet<>();
+
+        for (String raw : value.split(",")) {
+            String item = raw.trim();
+
+            if (item.isEmpty()) {
+                continue;
+            }
+
+            String subcategory = item;
+
+            if (item.contains(" > ")) {
+                String[] parts = item.split(" > ", -1);
+
+                if (parts.length != 2) {
+                    throw new IllegalArgumentException(
+                            "올바르지 않은 희망 프로젝트입니다."
+                    );
+                }
+
+                String main = parts[0].trim();
+                subcategory = parts[1].trim();
+
+                if (!main.equals(categories.get(subcategory))) {
+                    throw new IllegalArgumentException(
+                            "상위 및 하위 카테고리가 일치하지 않습니다."
+                    );
+                }
+            }
+
+            String main = categories.get(subcategory);
+
+            if (main == null) {
+                throw new IllegalArgumentException(
+                        "올바르지 않은 희망 프로젝트입니다."
+                );
+            }
+
+            selected.add(main + " > " + subcategory);
+        }
+
+        return String.join(", ", selected);
     }
 
     private boolean hasText(String value) {

@@ -810,376 +810,150 @@ document.addEventListener("DOMContentLoaded", function() {
     renderDesiredParts();
 
 const projectCategoryMap = {
+    "스터디": ["알고리즘 / 코딩테스트", "어학 / 자격증", "CS 지식", "자유 / 기타"],
+    "학교 팀플": ["소시개", "데베개"],
+    "프로젝트": ["웹", "앱", "게임"]
+};
 
-        "스터디": [
+const mainCategoryContainer = document.getElementById("projectMainCategories");
+const subCategoryContainer = document.getElementById("projectSubCategories");
+const subCategorySection = document.getElementById("projectSubCategorySection");
+const subCategoryTitle = document.getElementById("projectSubCategoryTitle");
+const selectedProjectContainer = document.getElementById("projectSelectedList");
+const desiredProjectInput = document.getElementById("desiredProject");
+const selectedProjectValues = new Set();
+let activeProjectCategory = "";
 
-            "알고리즘 / 코딩테스트",
-
-            "어학 / 자격증",
-
-            "CS 지식",
-
-            "자유 / 기타"
-
-        ],
-
-        "학교 팀플": [
-
-            "소시개",
-
-            "데베개"
-
-        ],
-
-        "프로젝트": [
-
-            "웹",
-
-            "앱",
-
-            "게임"
-
-        ]
-
-    };
-
-    const mainCategoryContainer =
-
-        document.getElementById("projectMainCategories");
-
-    const subCategoryContainer =
-
-        document.getElementById("projectSubCategories");
-
-    const subCategorySection =
-
-        document.getElementById("projectSubCategorySection");
-
-    const subCategoryTitle =
-
-        document.getElementById("projectSubCategoryTitle");
-
-    const selectedProjectContainer =
-
-        document.getElementById("projectSelectedList");
-
-    const desiredProjectInput =
-
-        document.getElementById("desiredProject");
-
-    const selectedProjectValues = new Set();
-
-    let activeProjectCategory = "";
-
-    const projectCategoryOrder = Object.entries(
-
-        projectCategoryMap
-
-    ).flatMap(function(entry) {
-
-        return [entry[0], ...entry[1]];
-
+const categoryEntries = Object.entries(projectCategoryMap);
+const subCategoryToMain = new Map();
+categoryEntries.forEach(function(entry) {
+    entry[1].forEach(function(sub) {
+        subCategoryToMain.set(sub, entry[0]);
     });
+});
 
-    function getSelectedProjectValues() {
-
-        return projectCategoryOrder.filter(function(value) {
-
-            return selectedProjectValues.has(value);
-
+function getSelectedProjectValues() {
+    return categoryEntries.flatMap(function(entry) {
+        return entry[1].filter(function(sub) {
+            return selectedProjectValues.has(sub);
         });
+    });
+}
 
+function updateProjectHiddenInput() {
+    desiredProjectInput.value = getSelectedProjectValues().map(function(sub) {
+        return subCategoryToMain.get(sub) + " > " + sub;
+    }).join(", ");
+}
+
+function renderSelectedProjects() {
+    selectedProjectContainer.replaceChildren();
+    const values = getSelectedProjectValues();
+
+    if (values.length === 0) {
+        const empty = document.createElement("span");
+        empty.className = "project-empty-text";
+        empty.textContent = "미설정";
+        selectedProjectContainer.appendChild(empty);
+        return;
     }
 
-    function updateProjectHiddenInput() {
-
-        desiredProjectInput.value =
-
-            getSelectedProjectValues().join(", ");
-
-    }
-
-    function renderSelectedProjects() {
-
-        selectedProjectContainer.replaceChildren();
-
-        const values = getSelectedProjectValues();
-
-        if (values.length === 0) {
-
-            const empty = document.createElement("span");
-
-            empty.className = "project-empty-text";
-
-            empty.textContent = "미설정";
-
-            selectedProjectContainer.appendChild(empty);
-
-            return;
-
-        }
-
-        values.forEach(function(value) {
-
-            const chip = document.createElement("span");
-
-            chip.className = "project-selected-chip";
-
-            const label = document.createElement("span");
-
-            label.textContent = value;
-
-            const remove = document.createElement("button");
-
-            remove.type = "button";
-
-            remove.className = "project-selected-remove";
-
-            remove.textContent = "×";
-
-            remove.setAttribute(
-
-                "aria-label",
-
-                value + " 선택 해제"
-
-            );
-
-            remove.addEventListener("click", function() {
-
-                selectedProjectValues.delete(value);
-
-                renderProjectCategories();
-
-            });
-
-            chip.appendChild(label);
-
-            chip.appendChild(remove);
-
-            selectedProjectContainer.appendChild(chip);
-
-        });
-
-    }
-
-    function renderProjectCategories() {
-
-        mainCategoryContainer
-
-            .querySelectorAll("[data-category]")
-
-            .forEach(function(button) {
-
-                const category = button.dataset.category;
-
-                const checked = selectedProjectValues.has(category);
-
-                button.classList.toggle("selected", checked);
-
-                button.setAttribute("aria-pressed", String(checked));
-
-            });
-
-        mainCategoryContainer
-
-            .querySelectorAll("[data-view]")
-
-            .forEach(function(button) {
-
-                const opened =
-
-                    button.dataset.view === activeProjectCategory;
-
-                button.classList.toggle("active", opened);
-
-                button.setAttribute(
-
-                    "aria-expanded",
-
-                    String(opened)
-
-                );
-
-            });
-
-        subCategoryContainer.replaceChildren();
-
-        if (!activeProjectCategory) {
-
-            subCategorySection.hidden = true;
-
-        } else {
-
-            subCategorySection.hidden = false;
-
-            subCategoryTitle.textContent =
-
-                "하위 카테고리 · " + activeProjectCategory;
-
-            projectCategoryMap[activeProjectCategory]
-
-                .forEach(function(value) {
-
-                    const button = document.createElement("button");
-
-                    button.type = "button";
-
-                    button.className = "project-category-btn";
-
-                    button.dataset.subcategory = value;
-
-                    button.textContent = value;
-
-                    const checked =
-
-                        selectedProjectValues.has(value);
-
-                    button.classList.toggle("selected", checked);
-
-                    button.setAttribute(
-
-                        "aria-pressed",
-
-                        String(checked)
-
-                    );
-
-                    button.addEventListener("click", function() {
-
-                        toggleProjectValue(value);
-
-                    });
-
-                    subCategoryContainer.appendChild(button);
-
-                });
-
-        }
-
-        updateProjectHiddenInput();
-
-        renderSelectedProjects();
-
-    }
-
-    function toggleProjectValue(value) {
-
-        if (selectedProjectValues.has(value)) {
-
+    values.forEach(function(value) {
+        const chip = document.createElement("span");
+        chip.className = "project-selected-chip";
+        const label = document.createElement("span");
+        label.textContent = value;
+        const remove = document.createElement("button");
+        remove.type = "button";
+        remove.className = "project-selected-remove";
+        remove.textContent = "×";
+        remove.setAttribute("aria-label", value + " 선택 해제");
+        remove.addEventListener("click", function() {
             selectedProjectValues.delete(value);
-
-        } else {
-
-            selectedProjectValues.add(value);
-
-        }
-
-        renderProjectCategories();
-
-    }
-
-    mainCategoryContainer
-
-        .querySelectorAll("[data-category]")
-
-        .forEach(function(button) {
-
-            button.addEventListener("click", function() {
-
-                const category = button.dataset.category;
-
-                activeProjectCategory = category;
-
-                toggleProjectValue(category);
-
-            });
-
+            renderProjectCategories();
         });
+        chip.append(label, remove);
+        selectedProjectContainer.appendChild(chip);
+    });
+}
 
-    mainCategoryContainer
-
-        .querySelectorAll("[data-view]")
-
-        .forEach(function(button) {
-
-            button.addEventListener("click", function() {
-
-                const category = button.dataset.view;
-
-                if (activeProjectCategory === category) {
-
-                    activeProjectCategory = "";
-
-                } else {
-
-                    activeProjectCategory = category;
-
-                }
-
-                renderProjectCategories();
-
-            });
-
-        });
-
-    const savedProjectValue = desiredProjectInput.value.trim();
-
-    if (savedProjectValue) {
-
-        savedProjectValue.split(",").forEach(function(value) {
-
-            const item = value.trim();
-
-            if (projectCategoryOrder.includes(item)) {
-
-                selectedProjectValues.add(item);
-
-            } else if (item.includes(" > ")) {
-
-                const parts = item.split(" > ");
-
-                const main = parts[0].trim();
-
-                const sub = parts[1].trim();
-
-                if (projectCategoryOrder.includes(main)) {
-
-                    selectedProjectValues.add(main);
-
-                }
-
-                if (projectCategoryOrder.includes(sub)) {
-
-                    selectedProjectValues.add(sub);
-
-                }
-
-            }
-
-        });
-
-    }
-
-    const firstSelectedCategory = Object.keys(
-
-        projectCategoryMap
-
-    ).find(function(category) {
-
-        return selectedProjectValues.has(category)
-
-            || projectCategoryMap[category].some(function(sub) {
-
-                return selectedProjectValues.has(sub);
-
-            });
-
+function renderProjectCategories() {
+    mainCategoryContainer.querySelectorAll("[data-category]").forEach(function(button) {
+        const active = button.dataset.category === activeProjectCategory;
+        button.classList.toggle("selected", active);
+        button.setAttribute("aria-pressed", String(active));
     });
 
-    activeProjectCategory = firstSelectedCategory || "";
+    mainCategoryContainer.querySelectorAll("[data-view]").forEach(function(button) {
+        const opened = button.dataset.view === activeProjectCategory;
+        button.classList.toggle("active", opened);
+        button.setAttribute("aria-expanded", String(opened));
+    });
 
-    renderProjectCategories();
+    subCategoryContainer.replaceChildren();
+    subCategorySection.hidden = !activeProjectCategory;
+
+    if (activeProjectCategory) {
+        subCategoryTitle.textContent = "하위 카테고리 · " + activeProjectCategory;
+        projectCategoryMap[activeProjectCategory].forEach(function(value) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "project-category-btn";
+            button.dataset.subcategory = value;
+            button.textContent = value;
+            const checked = selectedProjectValues.has(value);
+            button.classList.toggle("selected", checked);
+            button.setAttribute("aria-pressed", String(checked));
+            button.addEventListener("click", function() {
+                if (selectedProjectValues.has(value)) {
+                    selectedProjectValues.delete(value);
+                } else {
+                    selectedProjectValues.add(value);
+                }
+                renderProjectCategories();
+            });
+            subCategoryContainer.appendChild(button);
+        });
+    }
+
+    updateProjectHiddenInput();
+    renderSelectedProjects();
+}
+
+mainCategoryContainer.querySelectorAll("[data-category]").forEach(function(button) {
+    button.addEventListener("click", function() {
+        activeProjectCategory = button.dataset.category;
+        renderProjectCategories();
+    });
+});
+
+mainCategoryContainer.querySelectorAll("[data-view]").forEach(function(button) {
+    button.addEventListener("click", function() {
+        const category = button.dataset.view;
+        activeProjectCategory = activeProjectCategory === category ? "" : category;
+        renderProjectCategories();
+    });
+});
+
+const savedProjectValue = desiredProjectInput.value.trim();
+if (savedProjectValue) {
+    savedProjectValue.split(",").forEach(function(value) {
+        const item = value.trim();
+        const sub = item.includes(" > ") ? item.split(" > ").slice(1).join(" > ").trim() : item;
+        const main = subCategoryToMain.get(sub);
+        if (main && (!item.includes(" > ") || item.split(" > ")[0].trim() === main)) {
+            selectedProjectValues.add(sub);
+        }
+    });
+}
+
+activeProjectCategory = categoryEntries.find(function(entry) {
+    return entry[1].some(function(sub) {
+        return selectedProjectValues.has(sub);
+    });
+})?.[0] || "";
+
+renderProjectCategories();
 
     renderSkills();
 
