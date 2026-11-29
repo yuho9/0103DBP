@@ -23,7 +23,7 @@ public class DashboardStatsDAO {
 
     private int[] findMissionCounts(long projectId) throws SQLException {
         String sql = "SELECT COUNT(*) AS total_count, " +
-                "COUNT(CASE WHEN status = 'COMPLETED' THEN 1 END) AS completed_count " +
+                "COUNT(CASE WHEN status = 'C' THEN 1 END) AS completed_count " +
                 "FROM mission WHERE project_id = ?";
         JDBCUtil jdbc = new JDBCUtil();
         try {
@@ -38,11 +38,11 @@ public class DashboardStatsDAO {
         // LEFT 상태의 팀원 제외. 배정된 미션의 DONE 비율(전체 MISSION 완료율과 별도).
         String sql = "SELECT pm.project_member_id, u.user_name, " +
                 "COUNT(ma.assignment_id) AS total_count, " +
-                "COUNT(CASE WHEN ma.status = 'DONE' THEN 1 END) AS done_count " +
+                "COUNT(CASE WHEN ma.status = 'D' THEN 1 END) AS done_count " +
                 "FROM project_member pm " +
                 "JOIN user_info u ON u.user_id = pm.user_id " +
                 "LEFT JOIN mission_assignment ma ON ma.project_member_id = pm.project_member_id " +
-                "WHERE pm.project_id = ? AND pm.status = 'ACTIVE' " +
+                "WHERE pm.project_id = ? AND pm.status = 'A' " +
                 "GROUP BY pm.project_member_id, u.user_name " +
                 "ORDER BY pm.project_member_id";
         JDBCUtil jdbc = new JDBCUtil();

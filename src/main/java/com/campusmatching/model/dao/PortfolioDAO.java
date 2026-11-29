@@ -136,7 +136,7 @@ public class PortfolioDAO {
                 + "JOIN USER_INFO U ON U.USER_ID = P.OWNER_ID "
                 + "WHERE P.OWNER_ID = ? "
                 + "AND P.IS_MAIN = 'Y' AND P.IS_PUBLIC = 'Y' "
-                + "AND U.ACCOUNT_STATUS = 'ACTIVE' "
+                + "AND U.ACCOUNT_STATUS = 'A' "
                 + "ORDER BY P.PORTFOLIO_ID DESC "
                 + "FETCH FIRST 1 ROW ONLY";
 
@@ -254,7 +254,7 @@ public class PortfolioDAO {
             throws SQLException {
 
         String sql = "SELECT USER_ID FROM USER_INFO "
-                + "WHERE USER_ID = ? AND ACCOUNT_STATUS = 'ACTIVE' "
+                + "WHERE USER_ID = ? AND ACCOUNT_STATUS = 'A' "
                 + "FOR UPDATE";
 
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -381,7 +381,7 @@ public boolean setMainPortfolio(Long ownerId, Long portfolioId)
 
             String lockSql =
                     "SELECT USER_ID FROM USER_INFO " +
-                    "WHERE USER_ID = ? AND ACCOUNT_STATUS = 'ACTIVE' " +
+                    "WHERE USER_ID = ? AND ACCOUNT_STATUS = 'A' " +
                     "FOR UPDATE";
 
             try (PreparedStatement pstmt = conn.prepareStatement(lockSql)) {

@@ -11,15 +11,15 @@
         FROM PROJECT_MEMBER PM
         JOIN PROJECT P ON P.PROJECT_ID = PM.PROJECT_ID
         WHERE PM.USER_ID = #{userId}
-          AND PM.STATUS = 'ACTIVE'
-          AND P.STATUS != 'COMPLETED'
+          AND PM.STATUS = 'A'
+          AND P.STATUS != 'C'
     </select>
 
     <select id="countCompletedProjects" parameterType="long" resultType="long">
         SELECT COUNT(DISTINCT P.PROJECT_ID)
         FROM PROJECT P
         LEFT JOIN PROJECT_MEMBER PM ON PM.PROJECT_ID = P.PROJECT_ID AND PM.USER_ID = #{userId}
-        WHERE P.STATUS = 'COMPLETED'
+        WHERE P.STATUS = 'C'
           AND (P.OWNER_ID = #{userId} OR PM.USER_ID IS NOT NULL)
     </select>
 

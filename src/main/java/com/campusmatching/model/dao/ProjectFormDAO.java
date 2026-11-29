@@ -14,6 +14,7 @@ import java.util.Set;
 
 import com.campusmatching.model.domain.ProjectFormData;
 import com.campusmatching.model.service.ConnectionManager;
+import com.campusmatching.model.domain.ProjectStatus;
 
 public class ProjectFormDAO {
 
@@ -27,7 +28,7 @@ public class ProjectFormDAO {
                 long projectId;
                 String sql = "INSERT INTO PROJECT (OWNER_ID, TITLE, DESCRIPTION, MAX_MEMBERS, "
                         + "RECRUITMENT_START, RECRUITMENT_END, START_DATE, END_DATE, STATUS, MEETING_TYPE) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'RECRUITING', ?)";
+                        + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'R', ?)";
                 try (PreparedStatement ps = conn.prepareStatement(sql, new String[] {"PROJECT_ID"})) {
                     ps.setLong(1, userId);
                     ps.setString(2, data.getTitle());
@@ -60,17 +61,20 @@ public class ProjectFormDAO {
         try (Connection conn = connectionManager.getConnection()) {
             conn.setAutoCommit(false);
             try {
-                String status = null;
+            	ProjectStatus status = null;
                 try (PreparedStatement ps = conn.prepareStatement(
                         "SELECT STATUS FROM PROJECT WHERE PROJECT_ID = ? AND OWNER_ID = ? FOR UPDATE")) {
                     ps.setLong(1, projectId);
                     ps.setLong(2, userId);
                     try (ResultSet rs = ps.executeQuery()) {
-                        if (rs.next()) status = rs.getString(1);
+                    	if (rs.next()) {
+                    	    status = ProjectStatus.fromCode(rs.getString(1));
+                    	}
                     }
                 }
                 if (status == null) throw new SQLException("수정 권한이 없거나 프로젝트가 없습니다.");
-                if ("COMPLETED".equals(status) || "FAILED".equals(status)) {
+                if (status == ProjectStatus.COMPLETED
+                        || status == ProjectStatus.FAILED) {
                     throw new SQLException("종료된 프로젝트는 수정할 수 없습니다.");
                 }
                 long categoryId = resolveCategory(conn, data);

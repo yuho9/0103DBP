@@ -5,13 +5,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import com.campusmatching.model.domain.User;
+import com.campusmatching.model.domain.AccountStatus;
 
 public class UserDAO {
 
 	public User findByLoginId(String loginId) throws SQLException {
 
 		String sql = "SELECT USER_ID, LOGIN_ID, PASSWORD_HASH, " + "USER_NAME, EMAIL, PHONE, CREATED_AT "
-				+ "FROM USER_INFO " + "WHERE LOGIN_ID = ? " + "AND ACCOUNT_STATUS = 'ACTIVE'";
+				+ "FROM USER_INFO " + "WHERE LOGIN_ID = ? " + "AND ACCOUNT_STATUS = 'A'";
 
 		JDBCUtil jdbcUtil = new JDBCUtil();
 		jdbcUtil.setSqlAndParameters(sql, new Object[] { loginId });
@@ -137,8 +138,8 @@ public class UserDAO {
 
 	public int withdraw(Long userId, String passwordHash) throws SQLException {
 
-		String sql = "UPDATE USER_INFO " + "SET ACCOUNT_STATUS = 'WITHDRAWN', " + "WITHDRAWN_AT = SYSDATE "
-				+ "WHERE USER_ID = ? " + "AND PASSWORD_HASH = ? " + "AND ACCOUNT_STATUS = 'ACTIVE'";
+		String sql = "UPDATE USER_INFO " + "SET ACCOUNT_STATUS = 'W', " + "WITHDRAWN_AT = SYSDATE "
+				+ "WHERE USER_ID = ? " + "AND PASSWORD_HASH = ? " + "AND ACCOUNT_STATUS = 'A'";
 
 		JDBCUtil jdbcUtil = new JDBCUtil();
 

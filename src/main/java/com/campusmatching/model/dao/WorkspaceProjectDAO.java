@@ -20,7 +20,7 @@ public class WorkspaceProjectDAO {
     public List<WorkspaceProject> findRecentRecruiting() throws SQLException {
         JDBCUtil jdbc = new JDBCUtil();
         jdbc.setSqlAndParameters("SELECT project_id, title, description, owner_id FROM project " +
-                        "WHERE status = 'RECRUITING' ORDER BY project_id DESC FETCH FIRST 3 ROWS ONLY", null);
+                        "WHERE status = 'R' ORDER BY project_id DESC FETCH FIRST 3 ROWS ONLY", null);
         try {
             ResultSet rs = jdbc.executeQuery();
             List<WorkspaceProject> list = new ArrayList<>();
@@ -35,9 +35,9 @@ public class WorkspaceProjectDAO {
         // 소유자여도 LEFT 기록이 있으면 메인에 다시 표시하지 않는다.
         jdbc.setSqlAndParameters("SELECT p.project_id, p.title, p.description, p.owner_id FROM project p " +
                 "WHERE EXISTS (SELECT 1 FROM project_member pm WHERE pm.project_id = p.project_id " +
-                "AND pm.user_id = ? AND pm.status = 'ACTIVE') " +
+                "AND pm.user_id = ? AND pm.status = 'A') " +
                 "OR (p.owner_id = ? AND NOT EXISTS (SELECT 1 FROM project_member pm2 " +
-                "WHERE pm2.project_id = p.project_id AND pm2.user_id = ? AND pm2.status = 'LEFT')) " +
+                "WHERE pm2.project_id = p.project_id AND pm2.user_id = ? AND pm2.status = 'L')) " +
                 "ORDER BY p.project_id DESC FETCH FIRST 1 ROW ONLY", new Object[]{userId, userId, userId});
         try {
             ResultSet rs = jdbc.executeQuery();

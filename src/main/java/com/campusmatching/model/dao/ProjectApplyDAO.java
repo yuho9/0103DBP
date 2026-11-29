@@ -10,6 +10,9 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.campusmatching.model.domain.ProjectStatus;
+import com.campusmatching.model.domain.ApplicationStatus;
+import com.campusmatching.model.domain.ProjectMemberStatus;
 import com.campusmatching.model.service.ConnectionManager;
 
 public class ProjectApplyDAO {
@@ -143,7 +146,7 @@ public class ProjectApplyDAO {
 
         long ownerId;
         int capacity;
-        String status;
+        ProjectStatus status;
         Date start;
         Date end;
 
@@ -160,7 +163,9 @@ public class ProjectApplyDAO {
                 }
 
                 ownerId = rs.getLong("OWNER_ID");
-                status = rs.getString("STATUS");
+                status = ProjectStatus.fromCode(
+                        rs.getString("STATUS")
+                );
                 capacity = rs.getInt("MAX_MEMBERS");
                 start = rs.getDate("RECRUITMENT_START");
                 end = rs.getDate("RECRUITMENT_END");
@@ -173,7 +178,7 @@ public class ProjectApplyDAO {
             );
         }
 
-        if (!"RECRUITING".equals(status)) {
+        if (status != ProjectStatus.RECRUITING) {
             throw new IllegalArgumentException(
                     "현재 모집 중인 프로젝트가 아닙니다."
             );
@@ -194,12 +199,15 @@ public class ProjectApplyDAO {
         }
 
         String memberSql = "SELECT COUNT(*) FROM PROJECT_MEMBER "
-                + "WHERE PROJECT_ID = ? AND STATUS = 'ACTIVE'";
+                + "WHERE PROJECT_ID = ? AND STATUS = ?";
 
         try (PreparedStatement pstmt =
                      conn.prepareStatement(memberSql)) {
 
             pstmt.setLong(1, projectId);
+            pstmt.setString(
+                    2, ProjectMemberStatus.ACTIVE.getCode()
+            );
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -215,13 +223,16 @@ public class ProjectApplyDAO {
 
         String membershipSql = "SELECT COUNT(*) FROM PROJECT_MEMBER "
                 + "WHERE PROJECT_ID = ? AND USER_ID = ? "
-                + "AND STATUS = 'ACTIVE'";
+                + "AND STATUS = ?";
 
         try (PreparedStatement pstmt =
                      conn.prepareStatement(membershipSql)) {
 
             pstmt.setLong(1, projectId);
             pstmt.setLong(2, applicantId);
+            pstmt.setString(
+                    3, ProjectMemberStatus.ACTIVE.getCode()
+            );
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -243,12 +254,21 @@ public class ProjectApplyDAO {
 
         String sql = "SELECT COUNT(*) FROM APPLICATION "
                 + "WHERE PROJECT_ID = ? AND APPLICANT_ID = ? "
-                + "AND STATUS IN ('PENDING', 'REVIEWING', 'ACCEPTED')";
+                + "AND STATUS IN (?, ?, ?)";
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setLong(1, projectId);
             pstmt.setLong(2, applicantId);
+            pstmt.setString(
+                    3, ApplicationStatus.PENDING.getCode()
+            );
+            pstmt.setString(
+                    4, ApplicationStatus.REVIEWING.getCode()
+            );
+            pstmt.setString(
+                    5, ApplicationStatus.ACCEPTED.getCode()
+            );
 
             try (ResultSet rs = pstmt.executeQuery()) {
 
@@ -312,7 +332,7 @@ public class ProjectApplyDAO {
 
         String sql = "INSERT INTO APPLICATION "
                 + "(APPLICANT_ID, PROJECT_ID, MESSAGE, APPLIED_AT, STATUS) "
-                + "VALUES (?, ?, ?, SYSDATE, 'PENDING')";
+                + "VALUES (?, ?, ?, SYSDATE, ?)";
 
         try (PreparedStatement pstmt = conn.prepareStatement(
                 sql, new String[] { "APPLICATION_ID" })) {
@@ -320,6 +340,9 @@ public class ProjectApplyDAO {
             pstmt.setLong(1, applicantId);
             pstmt.setLong(2, projectId);
             pstmt.setString(3, message);
+            pstmt.setString(
+                    4, ApplicationStatus.PENDING.getCode()
+            );
 
             if (pstmt.executeUpdate() != 1) {
                 throw new SQLException(
