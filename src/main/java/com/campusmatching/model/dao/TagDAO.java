@@ -29,7 +29,7 @@ public class TagDAO {
 
     public List<Tag> findByUserId(long userId) throws SQLException {
         String sql = "SELECT ps.skill_name FROM profile_skill ps "
-                   + "JOIN profile p ON p.profile_id = ps.profile_id "
+        		+ "JOIN profile p ON p.user_id = ps.user_id "
                    + "WHERE p.user_id = ? ORDER BY ps.skill_name";
         JDBCUtil jdbc = new JDBCUtil();
         jdbc.setSqlAndParameters(sql, new Object[] { userId });

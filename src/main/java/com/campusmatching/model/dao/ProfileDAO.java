@@ -22,9 +22,7 @@ public class ProfileDAO {
             Profile profile = findProfile(conn, userId);
 
             if (profile != null) {
-                profile.setSkills(
-                        findSkills(conn, profile.getProfileId())
-                );
+                profile.setSkills(findSkills(conn, userId));
             }
 
             return profile;
@@ -35,8 +33,7 @@ public class ProfileDAO {
             throws SQLException {
 
         String sql = """
-                SELECT PROFILE_ID,
-                       USER_ID,
+                SELECT USER_ID,
                        NICKNAME,
                        MAJOR,
                        GRADE,
@@ -57,7 +54,6 @@ public class ProfileDAO {
 
                 Profile profile = new Profile();
 
-                profile.setProfileId(rs.getLong("PROFILE_ID"));
                 profile.setUserId(rs.getLong("USER_ID"));
                 profile.setNickname(rs.getString("NICKNAME"));
                 profile.setMajor(rs.getString("MAJOR"));
@@ -68,9 +64,11 @@ public class ProfileDAO {
                 profile.setDesiredPosition(
                         rs.getString("DESIRED_POSITION")
                 );
+
                 profile.setDesiredProject(
                         rs.getString("DESIRED_PROJECT")
                 );
+
                 profile.setImageFilePath(
                         rs.getString("IMAGE_FILE_PATH")
                 );
@@ -82,20 +80,20 @@ public class ProfileDAO {
 
     private List<String> findSkills(
             Connection conn,
-            Long profileId
+            Long userId
     ) throws SQLException {
 
         String sql = """
                 SELECT SKILL_NAME
                 FROM PROFILE_SKILL
-                WHERE PROFILE_ID = ?
+                WHERE USER_ID = ?
                 ORDER BY SKILL_NAME
                 """;
 
         List<String> skills = new ArrayList<>();
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setLong(1, profileId);
+            pstmt.setLong(1, userId);
 
             try (ResultSet rs = pstmt.executeQuery()) {
                 while (rs.next()) {
@@ -114,35 +112,22 @@ public class ProfileDAO {
             try {
                 conn.setAutoCommit(false);
 
-                Long profileId = findProfileId(
-                        conn,
-                        profile.getUserId()
-                );
+                lockUser(conn, profile.getUserId());
 
-                if (profileId == null) {
-                    insertProfile(conn, profile);
-                    profileId = findProfileId(
-                            conn,
-                            profile.getUserId()
-                    );
-                } else {
+                if (existsProfile(conn, profile.getUserId())) {
                     updateProfile(conn, profile);
-                }
-
-                if (profileId == null) {
-                    conn.rollback();
-                    return false;
+                } else {
+                    insertProfile(conn, profile);
                 }
 
                 replaceSkills(
                         conn,
-                        profileId,
+                        profile.getUserId(),
                         profile.getSkills()
                 );
 
                 conn.commit();
 
-                profile.setProfileId(profileId);
                 return true;
 
             } catch (SQLException | RuntimeException e) {
@@ -151,6 +136,7 @@ public class ProfileDAO {
                 } catch (SQLException rollbackException) {
                     e.addSuppressed(rollbackException);
                 }
+
                 throw e;
 
             } finally {
@@ -161,6 +147,49 @@ public class ProfileDAO {
 
     public boolean update(Profile profile) throws SQLException {
         return saveOrUpdate(profile);
+    }
+
+    private void lockUser(Connection conn, Long userId)
+            throws SQLException {
+
+        String sql = """
+                SELECT USER_ID
+                FROM USER_INFO
+                WHERE USER_ID = ?
+                FOR UPDATE
+                """;
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setLong(1, userId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                if (!rs.next()) {
+                    throw new SQLException(
+                            "회원 정보가 존재하지 않습니다."
+                    );
+                }
+            }
+        }
+    }
+
+    private boolean existsProfile(
+            Connection conn,
+            Long userId
+    ) throws SQLException {
+
+        String sql = """
+                SELECT USER_ID
+                FROM PROFILE
+                WHERE USER_ID = ?
+                """;
+
+        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
+            pstmt.setLong(1, userId);
+
+            try (ResultSet rs = pstmt.executeQuery()) {
+                return rs.next();
+            }
+        }
     }
 
     private void insertProfile(Connection conn, Profile profile)
@@ -241,43 +270,19 @@ public class ProfileDAO {
         pstmt.setString(7, profile.getImageFilePath());
     }
 
-    private Long findProfileId(
-            Connection conn,
-            Long userId
-    ) throws SQLException {
-
-        String sql = """
-                SELECT PROFILE_ID
-                FROM PROFILE
-                WHERE USER_ID = ?
-                """;
-
-        try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
-            pstmt.setLong(1, userId);
-
-            try (ResultSet rs = pstmt.executeQuery()) {
-                if (rs.next()) {
-                    return rs.getLong("PROFILE_ID");
-                }
-            }
-        }
-
-        return null;
-    }
-
     private void replaceSkills(
             Connection conn,
-            Long profileId,
+            Long userId,
             List<String> skills
     ) throws SQLException {
 
         String deleteSql = """
                 DELETE FROM PROFILE_SKILL
-                WHERE PROFILE_ID = ?
+                WHERE USER_ID = ?
                 """;
 
         try (PreparedStatement pstmt = conn.prepareStatement(deleteSql)) {
-            pstmt.setLong(1, profileId);
+            pstmt.setLong(1, userId);
             pstmt.executeUpdate();
         }
 
@@ -287,14 +292,14 @@ public class ProfileDAO {
 
         String insertSql = """
                 INSERT INTO PROFILE_SKILL (
-                    PROFILE_ID,
+                    USER_ID,
                     SKILL_NAME
                 ) VALUES (?, ?)
                 """;
 
         try (PreparedStatement pstmt = conn.prepareStatement(insertSql)) {
             for (String skill : skills) {
-                pstmt.setLong(1, profileId);
+                pstmt.setLong(1, userId);
                 pstmt.setString(2, skill);
                 pstmt.addBatch();
             }

@@ -70,7 +70,7 @@
                 <c:otherwise>
                     <c:if test="${sessionScope.userId ne portfolio.ownerId}">
                         <a class="portfolio-btn primary"
-                           href="${pageContext.request.contextPath}/proposals/new?receiverId=${portfolio.ownerId}">
+                           href="${pageContext.request.contextPath}/matching/propose?portfolioId=${portfolio.portfolioId}">
                             팀원 제안
                         </a>
                     </c:if>

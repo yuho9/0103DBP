@@ -13,9 +13,9 @@
                (SELECT COUNT(*)
                 FROM PROJECT_MEMBER PM
                 WHERE PM.PROJECT_ID = P.PROJECT_ID
-                  AND PM.STATUS = 'ACTIVE') AS "activeMemberCount"
+                  AND PM.STATUS = 'A') AS "activeMemberCount"
         FROM PROJECT P
-        WHERE P.STATUS = 'RECRUITING'
+        WHERE P.STATUS = 'R'
           AND (P.RECRUITMENT_END IS NULL OR P.RECRUITMENT_END >= TRUNC(SYSDATE))
         <if test="userId != null">
             AND P.OWNER_ID != #{userId}
@@ -42,7 +42,7 @@
     <select id="findProfileSkills" parameterType="long" resultType="string">
         SELECT PS.SKILL_NAME
         FROM PROFILE_SKILL PS
-        JOIN PROFILE PR ON PR.PROFILE_ID = PS.PROFILE_ID
+       JOIN PROFILE PR ON PR.USER_ID = PS.USER_ID
         WHERE PR.USER_ID = #{userId}
     </select>
 
@@ -66,7 +66,7 @@
                DESCRIPTION AS "description"
         FROM PROJECT
         WHERE OWNER_ID = #{userId}
-          AND STATUS = 'RECRUITING'
+          AND STATUS = 'R'
           AND (RECRUITMENT_END IS NULL OR RECRUITMENT_END >= TRUNC(SYSDATE))
         ORDER BY PROJECT_ID DESC
     </select>

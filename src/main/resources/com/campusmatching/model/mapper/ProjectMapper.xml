@@ -2,81 +2,101 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.campusmatching.model.mapper.ProjectMapper">
 
-    <resultMap id="projectMap" type="com.campusmatching.model.domain.Project">
-        <id     property="projectId"         column="project_id"/>
-        <result property="title"             column="title"/>
-        <result property="description"       column="description"/>
-        <result property="maxMembers"        column="max_members"/>
-        <result property="recruitmentStart"  column="recruitment_start"/>
-        <result property="recruitmentEnd"    column="recruitment_end"/>
-        <result property="startDate"         column="start_date"/>
-        <result property="endDate"           column="end_date"/>
-        <result property="status"            column="status"/>
-        <result property="meetingType"       column="meeting_type"/>
-        <association property="owner" javaType="com.campusmatching.model.domain.User">
-            <id property="userId" column="owner_id"/>
-        </association>
-    </resultMap>
+	<resultMap id="projectMap"
+		type="com.campusmatching.model.domain.Project">
+		<id property="projectId" column="project_id" />
+		<result property="title" column="title" />
+		<result property="description" column="description" />
+		<result property="maxMembers" column="max_members" />
+		<result property="recruitmentStart" column="recruitment_start" />
+		<result property="recruitmentEnd" column="recruitment_end" />
+		<result property="startDate" column="start_date" />
+		<result property="endDate" column="end_date" />
+		<result property="status" column="status"
+			typeHandler="com.campusmatching.model.mapper.ProjectStatusTypeHandler" />
+		<result property="meetingType" column="meeting_type" />
+		<association property="owner"
+			javaType="com.campusmatching.model.domain.User">
+			<id property="userId" column="owner_id" />
+		</association>
+	</resultMap>
 
-    <select id="search" resultMap="projectMap">
-        <bind name="tagCount" value="tags == null ? 0 : tags.size()"/>
-        <bind name="skillCount" value="skills == null ? 0 : skills.size()"/>
-        SELECT p.* FROM project p
-        <where>
-            <if test="c.keyword != null and c.keyword.trim() != ''">
-                AND p.title LIKE '%' || #{c.keyword} || '%'
-            </if>
-            <if test="c.categoryId != null">
-                AND EXISTS (SELECT 1 FROM project_category pc
-                            JOIN category c2 ON c2.category_id = pc.category_id
-                            WHERE pc.project_id = p.project_id
-                              AND (c2.category_id = #{c.categoryId} OR c2.parent_id = #{c.categoryId}))
-            </if>
-            <if test="c.status != null">
-                AND p.status = #{c.status}
-            </if>
-            <if test="c.meetingType != null">
-                AND p.meeting_type = #{c.meetingType}
-            </if>
-            <if test="tagCount > 0">
-                AND (SELECT COUNT(DISTINCT t.tag_id) FROM project_tag pt
-                     JOIN tag t ON t.tag_id = pt.tag_id
-                     WHERE pt.project_id = p.project_id
-                       AND UPPER(t.name) IN
-                       <foreach collection="tags" item="tag" open="(" separator="," close=")">#{tag}</foreach>
-                    ) = #{tagCount}
-            </if>
-            <if test="positions != null and positions.size() > 0">
-                AND EXISTS (SELECT 1 FROM project_tag pt
-                            JOIN tag t ON t.tag_id = pt.tag_id
-                            WHERE pt.project_id = p.project_id
-                              AND t.tag_type = 'POSITION'
-                              AND UPPER(t.name) IN
-                              <foreach collection="positions" item="pos" open="(" separator="," close=")">#{pos}</foreach>
-                           )
-            </if>
-            <if test="skillCount > 0">
-                AND (SELECT COUNT(DISTINCT t.tag_id) FROM project_tag pt
-                     JOIN tag t ON t.tag_id = pt.tag_id
-                     WHERE pt.project_id = p.project_id
-                       AND (t.tag_type = 'SKILL' OR t.tag_type IS NULL)
-                       AND UPPER(t.name) IN
-                       <foreach collection="skills" item="skill" open="(" separator="," close=")">#{skill}</foreach>
-                    ) = #{skillCount}
-            </if>
-            <if test="c.scrappedByUserId != null">
-                AND EXISTS (SELECT 1 FROM project_scrap s
-                            WHERE s.project_id = p.project_id AND s.user_id = #{c.scrappedByUserId})
-            </if>
-        </where>
-        <choose>
-            <when test="c.sortByPopular">
-                ORDER BY (SELECT COUNT(*) FROM project_scrap s2 WHERE s2.project_id = p.project_id) DESC, p.project_id DESC
-            </when>
-            <otherwise>
-                ORDER BY p.project_id DESC
-            </otherwise>
-        </choose>
-    </select>
+	<select id="search" resultMap="projectMap">
+		<bind name="tagCount" value="tags == null ? 0 : tags.size()" />
+		<bind name="skillCount"
+			value="skills == null ? 0 : skills.size()" />
+		SELECT p.* FROM project p
+		<where>
+			<if test="c.keyword != null and c.keyword.trim() != ''">
+				AND p.title LIKE '%' || #{c.keyword} || '%'
+			</if>
+			<if test="c.categoryId != null">
+				AND EXISTS (SELECT 1 FROM project_category pc
+				JOIN
+				category c2 ON c2.category_id = pc.category_id
+				WHERE pc.project_id =
+				p.project_id
+				AND (c2.category_id = #{c.categoryId} OR c2.parent_id =
+				#{c.categoryId}))
+			</if>
+			<if test="c.status != null">
+				AND p.status =
+				#{c.status,typeHandler=com.campusmatching.model.mapper.ProjectStatusTypeHandler}
+			</if>
+			<if test="c.meetingType != null">
+				AND p.meeting_type = #{c.meetingType}
+			</if>
+			<if test="tagCount > 0">
+				AND (SELECT COUNT(DISTINCT t.tag_id) FROM project_tag pt
+				JOIN tag t
+				ON t.tag_id = pt.tag_id
+				WHERE pt.project_id = p.project_id
+				AND
+				UPPER(t.name) IN
+				<foreach collection="tags" item="tag" open="(" separator=","
+					close=")">#{tag}</foreach>
+				) = #{tagCount}
+			</if>
+			<if test="positions != null and positions.size() > 0">
+				AND EXISTS (SELECT 1 FROM project_tag pt
+				JOIN tag t ON t.tag_id =
+				pt.tag_id
+				WHERE pt.project_id = p.project_id
+				AND t.tag_type =
+				'POSITION'
+				AND UPPER(t.name) IN
+				<foreach collection="positions" item="pos" open="("
+					separator="," close=")">#{pos}</foreach>
+				)
+			</if>
+			<if test="skillCount > 0">
+				AND (SELECT COUNT(DISTINCT t.tag_id) FROM project_tag pt
+				JOIN tag t
+				ON t.tag_id = pt.tag_id
+				WHERE pt.project_id = p.project_id
+				AND
+				(t.tag_type = 'SKILL' OR t.tag_type IS NULL)
+				AND UPPER(t.name) IN
+				<foreach collection="skills" item="skill" open="("
+					separator="," close=")">#{skill}</foreach>
+				) = #{skillCount}
+			</if>
+			<if test="c.scrappedByUserId != null">
+				AND EXISTS (SELECT 1 FROM project_scrap s
+				WHERE
+				s.project_id = p.project_id AND s.user_id = #{c.scrappedByUserId})
+			</if>
+		</where>
+		<choose>
+			<when test="c.sortByPopular">
+				ORDER BY (SELECT COUNT(*) FROM project_scrap s2 WHERE
+				s2.project_id =
+				p.project_id) DESC, p.project_id DESC
+			</when>
+			<otherwise>
+				ORDER BY p.project_id DESC
+			</otherwise>
+		</choose>
+	</select>
 
 </mapper>

@@ -21,7 +21,7 @@ public class MemberAvailabilityDAO {
     public List<com.campusmatching.model.domain.AvailabilityMember> findActiveMemberDetails(long projectId) throws SQLException {
         String sql = "SELECT pm.project_member_id, u.user_name, pm.member_role " +
                 "FROM project_member pm JOIN user_info u ON u.user_id = pm.user_id " +
-                "WHERE pm.project_id = ? AND pm.status = 'ACTIVE' ORDER BY pm.project_member_id";
+                "WHERE pm.project_id = ? AND pm.status = 'A' ORDER BY pm.project_member_id";
         List<com.campusmatching.model.domain.AvailabilityMember> result = new ArrayList<>();
         try (Connection con = connectionManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -36,7 +36,7 @@ public class MemberAvailabilityDAO {
     }
     public List<Long> findActiveMemberIds(long projectId) throws SQLException {
         String sql = "SELECT project_member_id FROM project_member " +
-                "WHERE project_id = ? AND status = 'ACTIVE' ORDER BY project_member_id";
+                "WHERE project_id = ? AND status = 'A' ORDER BY project_member_id";
         List<Long> result = new ArrayList<>();
         try (Connection con = connectionManager.getConnection();
              PreparedStatement ps = con.prepareStatement(sql)) {
@@ -53,7 +53,7 @@ public class MemberAvailabilityDAO {
                 "TRIM(a.start_time) AS start_time, TRIM(a.end_time) AS end_time " +
                 "FROM availability a JOIN project_member pm " +
                 "ON pm.project_member_id = a.project_member_id " +
-                "WHERE pm.project_id = ? AND pm.status = 'ACTIVE' " +
+                "WHERE pm.project_id = ? AND pm.status = 'A' " +
                 "ORDER BY a.project_member_id, a.day_of_week, a.start_time";
         List<MemberAvailability> result = new ArrayList<>();
         try (Connection con = connectionManager.getConnection();
@@ -76,7 +76,7 @@ public class MemberAvailabilityDAO {
     public void replaceMine(long projectId, long userId, List<MemberAvailability> ranges)
             throws SQLException {
         String memberSql = "SELECT project_member_id FROM project_member " +
-                "WHERE project_id = ? AND user_id = ? AND status = 'ACTIVE' FOR UPDATE";
+                "WHERE project_id = ? AND user_id = ? AND status = 'A' FOR UPDATE";
         String deleteSql = "DELETE FROM availability WHERE project_member_id = ?";
         String insertSql = "INSERT INTO availability " +
                 "(project_member_id, day_of_week, start_time, end_time) VALUES (?, ?, ?, ?)";

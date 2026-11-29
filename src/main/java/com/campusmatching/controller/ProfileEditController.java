@@ -62,7 +62,6 @@ public class ProfileEditController implements Controller {
 		profile.setUserId(userId);
 
 		if (existing != null) {
-			profile.setProfileId(existing.getProfileId());
 			profile.setImageFilePath(existing.getImageFilePath());
 			profile.setImageUrl(existing.getImageUrl());
 		}
