@@ -7,6 +7,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import com.campusmatching.model.service.ProjectCountManager;
+import com.campusmatching.model.service.MatchingManager;
 import com.campusmatching.model.domain.Portfolio;
 import com.campusmatching.model.domain.Profile;
 import com.campusmatching.model.service.PortfolioManager;
@@ -27,6 +28,9 @@ public class MyPageController implements Controller {
     
     private final AchievementManager achievementManager =
             new AchievementManager();
+    
+    private final MatchingManager matchingManager =
+            new MatchingManager();
     
     private final ProjectCountManager projectCountManager =
             new ProjectCountManager();
@@ -109,6 +113,9 @@ public class MyPageController implements Controller {
         );
 
         request.setAttribute("projectCounts", projectCounts);
+        
+        request.setAttribute("matchingCounts",
+                matchingManager.getMatchingCounts(userId));
         
         return "/pages/user/mypage.jsp";
     }

@@ -448,7 +448,7 @@
 
 					data-go="created-projects"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/project/my-projects.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/my-projects?tab=created'">
 
 					<span>생성한 프로젝트</span> <b><c:out
 
@@ -460,7 +460,7 @@
 
 					data-go="participating-projects"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/project/my-projects.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/my-projects?tab=joined'">
 
 					<span>참여중인 프로젝트</span> <b><c:out
 
@@ -472,7 +472,7 @@
 
 					data-go="completed-projects"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/project/my-projects.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/my-projects?tab=completed'">
 
 					<span>종료된 프로젝트</span> <b><c:out
 
@@ -490,7 +490,7 @@
 
 					data-go="project-applicants"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-leader.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/matching/leader?tab=applicants'">
 
 					<span>내 프로젝트 지원자</span> <b><c:out
 
@@ -502,7 +502,7 @@
 
 					data-go="sent-proposals"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-leader.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/matching/leader?tab=sent'">
 
 					<span>보낸 팀원 제안</span> <b><c:out
 
@@ -516,7 +516,7 @@
 
 					data-go="applied-projects"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-member.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/matching/member?tab=applied'">
 
 					<span>지원한 프로젝트</span> <b><c:out
 
@@ -528,7 +528,7 @@
 
 					data-go="received-proposals"
 
-					onclick="location.href='${pageContext.request.contextPath}/pages/matching/matching-member.jsp'">
+					onclick="location.href='${pageContext.request.contextPath}/matching/member?tab=received'">
 
 					<span>받은 팀원 제안</span> <b><c:out
 
@@ -562,7 +562,7 @@
 
 					<a class="mypage-account-link danger"
 
-						href="${pageContext.request.contextPath}/mypage/withdraw""> 회원
+						href="${pageContext.request.contextPath}/mypage/withdraw"> 회원
 
 						탈퇴 </a>
 

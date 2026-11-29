@@ -1,50 +1,120 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%-- JSP 기본 UI 예제: 실제 조회/저장/인증은 추후 Servlet + DAO 연동 --%>
-<% String base = request.getContextPath(); %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
+<%-- 직접 JSP로 접근하면 컨트롤러 경유로 다시 요청 --%>
+<% if (request.getAttribute("projects") == null) {
+    String tab = request.getParameter("tab");
+    response.sendRedirect(request.getContextPath() + "/my-projects"
+        + ("joined".equals(tab) || "completed".equals(tab) ? "?tab=" + tab : ""));
+    return;
+} %>
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>내 프로젝트 | 팀플 매칭</title>
-  <%-- 팀 공통 스타일 + 담당 화면 전용 공통 스타일 --%>
-  <link rel="stylesheet" href="<%= base %>/css/common.css">
-  <link rel="stylesheet" href="<%= base %>/css/matching-pages.css">
-  <script src="<%= base %>/assets/js/demo-data.js" defer></script>
-<script src="<%= base %>/assets/js/common.js" defer></script>
-<script src="<%= base %>/assets/js/my-projects.js" defer></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 프로젝트 | 팀플 매칭</title>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/common.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/matching-pages.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/matching-actions.css">
 </head>
 <body class="matching-page layout-page">
 <jsp:include page="../common/header.jsp" />
 <main class="workspace">
 <aside class="sidebar" aria-label="내 프로젝트 사이드바">
-  <p class="eyebrow">MY WORKSPACE</p>
-  <div class="sidebar-section"><h2 class="sidebar-title">내 프로젝트</h2>
-    <a class="sidebar-link" data-side-tab="created" href="<%= base %>/pages/project/my-projects.jsp?tab=created">생성한 프로젝트</a>
-    <a class="sidebar-link" data-side-tab="joined" href="<%= base %>/pages/project/my-projects.jsp?tab=joined">참여중 프로젝트</a>
-    <a class="sidebar-link" data-side-tab="completed" href="<%= base %>/pages/project/my-projects.jsp?tab=completed">종료된 프로젝트</a>
-  </div>
-  <div class="sidebar-section"><h2 class="sidebar-title">매칭관리</h2>
-    <a class="sidebar-link" href="<%= base %>/pages/matching/matching-leader.jsp">프로젝트 운영자</a>
-    <a class="sidebar-link" href="<%= base %>/pages/matching/matching-member.jsp">프로젝트 참여자</a>
-  </div>
+<p class="eyebrow">MY WORKSPACE</p>
+<div class="sidebar-section"><h2 class="sidebar-title">내 프로젝트</h2>
+  <a class="sidebar-link ${activeTab eq 'created' ? 'active' : ''}" href="${pageContext.request.contextPath}/my-projects?tab=created">생성한 프로젝트</a>
+  <a class="sidebar-link ${activeTab eq 'joined' ? 'active' : ''}" href="${pageContext.request.contextPath}/my-projects?tab=joined">참여중 프로젝트</a>
+  <a class="sidebar-link ${activeTab eq 'completed' ? 'active' : ''}" href="${pageContext.request.contextPath}/my-projects?tab=completed">종료된 프로젝트</a>
+</div>
+<div class="sidebar-section"><h2 class="sidebar-title">매칭관리</h2>
+  <a class="sidebar-link" href="${pageContext.request.contextPath}/matching/leader">프로젝트 운영자</a>
+  <a class="sidebar-link" href="${pageContext.request.contextPath}/matching/member">프로젝트 참여자</a>
+</div>
 </aside>
-  <section class="workspace-main"><div class="workspace-inner">
-    <div class="workspace-intro"><span class="eyebrow">내 프로젝트</span><h1>내 프로젝트</h1>
-      <p>생성한 프로젝트와 참여 현황, 종료된 프로젝트를 한눈에 확인하세요.</p></div>
-    <div class="tabs" role="tablist" aria-label="내 프로젝트 분류">
-      <button class="tab" role="tab" type="button" data-tab="created" aria-controls="project-list">생성한 <span class="tab-count" data-count="created">0</span></button>
-      <button class="tab" role="tab" type="button" data-tab="joined" aria-controls="project-list">참여중 <span class="tab-count" data-count="joined">0</span></button>
-      <button class="tab" role="tab" type="button" data-tab="completed" aria-controls="project-list">종료된 <span class="tab-count" data-count="completed">0</span></button>
-    </div>
-    <div class="panel-list" id="project-list" role="tabpanel" aria-live="polite"></div>
-    <div class="helper-strip">생성한 프로젝트는 달성 여부와 관계없이 유지됩니다. 달성한 프로젝트는 참여중 목록에도 나타나며, 종료되면 종료된 목록으로 이동합니다.</div>
-    <details class="demo-tools"><summary>시연용 상태 변경 (실제 서비스에서는 서버 처리)</summary>
-      <div class="demo-actions"><select id="achieve-select" aria-label="달성 처리할 프로젝트"></select><button class="btn small" type="button" id="achieve-button">달성 처리 시연</button></div>
-      <div class="demo-actions"><select id="finish-select" aria-label="종료 처리할 프로젝트"></select><button class="btn small" type="button" id="finish-button">종료 처리 시연</button></div>
-      <div class="demo-actions"><button class="btn small ghost" type="button" id="reset-button">예시 데이터 초기화</button></div>
+<section class="workspace-main"><div class="workspace-inner">
+  <div class="workspace-intro"><span class="eyebrow">내 프로젝트</span><h1>내 프로젝트</h1>
+  <p>생성한 프로젝트와 참여 현황, 종료된 프로젝트를 한눈에 확인하세요.</p>
+  <div class="project-create-row">
+    <a class="btn btn-primary" href="${pageContext.request.contextPath}/projects/new">+ 프로젝트 만들기</a>
+  </div></div>
+  <nav class="tabs" aria-label="내 프로젝트 분류">
+    <a class="tab ${activeTab eq 'created' ? 'active' : ''}" href="${pageContext.request.contextPath}/my-projects?tab=created">생성한 <span class="tab-count"><c:out value="${projectCounts.created}" /></span></a>
+    <a class="tab ${activeTab eq 'joined' ? 'active' : ''}" href="${pageContext.request.contextPath}/my-projects?tab=joined">참여중 <span class="tab-count"><c:out value="${projectCounts.joined}" /></span></a>
+    <a class="tab ${activeTab eq 'completed' ? 'active' : ''}" href="${pageContext.request.contextPath}/my-projects?tab=completed">종료된 <span class="tab-count"><c:out value="${projectCounts.completed}" /></span></a>
+  </nav>
+  <c:if test="${param.result eq 'delete'}"><p class="helper-strip" role="status">프로젝트가 삭제되었습니다.</p></c:if>
+  <c:if test="${param.result eq 'start' or param.result eq 'fail' or param.result eq 'complete'}"><p class="helper-strip" role="status">프로젝트 상태가 저장되었습니다.</p></c:if>
+  <c:if test="${param.result eq 'unavailable'}"><p class="helper-strip" role="alert">처리할 수 없습니다. 프로젝트 상태, 권한, 미처리 지원·제안 또는 연결된 기록을 확인하세요.</p></c:if>
+  <div class="panel-list" id="project-list">
+    <c:choose>
+      <c:when test="${empty projects}">
+        <div class="empty"><strong>${activeTab eq 'created' ? '생성한' : activeTab eq 'joined' ? '참여중' : '종료된'} 프로젝트가 없습니다.</strong><span>관련 프로젝트가 생기면 이곳에서 확인할 수 있어요.</span></div>
+      </c:when>
+      <c:otherwise>
+        <c:forEach var="p" items="${projects}">
+          <article class="data-card">
+            <div class="card-head"><span class="status"><c:out value="${activeTab eq 'created' ? p.recruitmentLabel : p.statusLabel}" /></span>
+              <span class="small text-muted">프로젝트 · <c:out value="${p.projectId}" /></span></div>
+            <div class="project-title-row"><h2><c:out value="${p.title}" /></h2>
+              <c:if test="${activeTab eq 'joined' and p.leader}"><span class="leader-badge" title="내가 운영하는 프로젝트">👑 팀장</span></c:if></div>
+            <p class="card-subtext"><c:out value="${p.description}" /></p>
+            <p class="card-footnote">기간: <c:out value="${p.startDate}" /> ~ <c:out value="${p.endDate}" /></p>
+            <c:if test="${activeTab eq 'joined'}">
+              <div class="progress-row"><span>프로젝트 진행 현황</span><strong><c:out value="${p.progress}" />%</strong></div>
+              <div class="progress-track" role="progressbar" aria-label="프로젝트 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.progress}"><div class="progress-fill" style="width:${p.progress}%"></div></div>
+              <div class="card-actions"><a class="btn small" href="${pageContext.request.contextPath}/myproject/dashboard?projectId=${p.projectId}">프로젝트 현황 보기</a></div>
+            </c:if>
+            <c:if test="${activeTab eq 'created' and p.leader}">
+              <div class="card-actions">
+                <c:choose>
+                  <c:when test="${p.editable}"><a class="btn small" href="${pageContext.request.contextPath}/projects/edit?id=${p.projectId}">수정하기</a></c:when>
+                  <c:otherwise><button class="btn small" type="button" disabled>수정하기</button></c:otherwise>
+                </c:choose>
+                <form method="post" action="${pageContext.request.contextPath}/my-projects" onsubmit="return confirm('프로젝트를 삭제하시겠습니까? 복구할 수 없습니다.');">
+                  <input type="hidden" name="projectId" value="${p.projectId}">
+                  <input type="hidden" name="token" value="${sessionScope.myProjectsToken}">
+                  <c:choose>
+                    <c:when test="${p.deletable}"><button class="btn danger small" type="submit" name="action" value="delete">삭제하기</button></c:when>
+                    <c:otherwise><button class="btn danger small" type="button" disabled>삭제하기</button></c:otherwise>
+                  </c:choose>
+                </form>
+              </div>
+            </c:if>
+            <c:if test="${activeTab eq 'created' and p.recruitmentLabel eq '달성'}">
+              <div class="card-detail">달성한 프로젝트는 진행 중일 때 참여중 목록에도 표시됩니다.</div>
+            </c:if>
+            <c:if test="${activeTab eq 'completed'}">
+              <div class="card-detail">종료된 프로젝트는 참여중 목록에서 제외됩니다.</div>
+            </c:if>
+          </article>
+        </c:forEach>
+      </c:otherwise>
+    </c:choose>
+  </div>
+  <div class="helper-strip">생성한 프로젝트는 달성 여부와 관계없이 유지됩니다. 달성한 프로젝트는 참여중 목록에도 나타나며, 종료되면 종료된 목록으로 이동합니다.</div>
+  <c:if test="${activeTab eq 'created' and not empty projects}">
+    <details class="demo-tools"><summary>프로젝트 상태 변경</summary>
+      <p class="card-footnote">미처리 지원·제안은 먼저 처리해 주세요. 활동 기록이 있는 프로젝트는 삭제할 수 없습니다.</p>
+      <c:forEach var="p" items="${projects}">
+        <c:if test="${p.leader and (p.status eq 'RECRUITING' or p.status eq 'IN_PROGRESS')}">
+          <p class="demo-project"><c:out value="${p.title}" /></p>
+          <form class="demo-actions" method="post" action="${pageContext.request.contextPath}/my-projects" onsubmit="return confirm('프로젝트 상태를 확정하시겠습니까?');">
+            <input type="hidden" name="projectId" value="${p.projectId}">
+            <input type="hidden" name="token" value="${sessionScope.myProjectsToken}">
+            <c:choose>
+              <c:when test="${p.status eq 'RECRUITING'}">
+                <button class="btn primary small" type="submit" name="action" value="start">달성 처리 · 프로젝트 시작</button>
+                <button class="btn danger small" type="submit" name="action" value="fail">미달성 처리</button>
+              </c:when>
+              <c:otherwise><button class="btn primary small" type="submit" name="action" value="complete">프로젝트 종료</button></c:otherwise>
+            </c:choose>
+          </form>
+        </c:if>
+      </c:forEach>
     </details>
-  </div></section>
+  </c:if>
+</div></section>
 </main>
 <jsp:include page="../common/footer.jsp" />
 </body>
