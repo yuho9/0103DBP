@@ -6,7 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.campusmatching.model.dao.MemberSearchDAO;
+import com.campusmatching.model.dao.MemberSearchMyBatisDAO;
 import com.campusmatching.model.dao.TagDAO;
 import com.campusmatching.model.domain.MemberSearchCondition;
 import com.campusmatching.model.domain.MemberSummary;
@@ -16,12 +16,13 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
+
 public class MemberListController implements Controller {
 
     private static final String SESSION_USER_ID = "userId";
     private static final String VIEW = "/pages/portfolio/member-list.jsp";
 
-    private final MemberSearchDAO memberDAO = new MemberSearchDAO();
+    private final MemberSearchMyBatisDAO memberDAO = new MemberSearchMyBatisDAO();   
     private final TagDAO tagDAO = new TagDAO();
 
     @Override
@@ -42,7 +43,7 @@ public class MemberListController implements Controller {
         cond.setTags(tags);
 
         if ("true".equals(request.getParameter("scrap"))) {
-            if (userId == null) {                       
+            if (userId == null) {                      
                 return "redirect:/login";
             }
             cond.setScrappedByUserId(userId);
@@ -65,7 +66,7 @@ public class MemberListController implements Controller {
             for (MemberSummary m : found) {
                 long uid = m.getUserId();
                 if (userId != null && uid == userId.longValue()) continue;                   
-                if (m.getNickname() == null || m.getNickname().trim().isEmpty()) continue;  
+                if (m.getNickname() == null || m.getNickname().trim().isEmpty()) continue; 
                 if (m.getPortfolioId() == null) continue;
                 if (!positions.isEmpty() && !matchesPosition(positions, m.getDesiredPosition())) continue;
                 if (!wantProjects.isEmpty() && !matchesProject(wantProjects, m.getDesiredProject())) continue;
@@ -121,6 +122,7 @@ public class MemberListController implements Controller {
         return false;
     }
 
+
     private static boolean matchesProject(Set<String> wanted, String desiredProject) {
         Set<String> have = splitValues(desiredProject);
         for (String w : wanted) {
@@ -130,7 +132,7 @@ public class MemberListController implements Controller {
                 for (String sub : subs) {
                     if (have.contains(sub)) return true;
                 }
-            } else {                                  
+            } else {                                 
                 for (java.util.Map.Entry<String, String[]> e : SUB_NAMES.entrySet()) {
                     for (String sub : e.getValue()) {
                         if (sub.equals(w) && have.contains(e.getKey())) return true;
