@@ -3,7 +3,9 @@ package com.campusmatching.controller;
 
 import java.sql.SQLException;
 
+import com.campusmatching.model.domain.Profile;
 import com.campusmatching.model.domain.User;
+import com.campusmatching.model.service.ProfileManager;
 import com.campusmatching.model.service.UserManager;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,6 +15,7 @@ import jakarta.servlet.http.HttpSession;
 public class LoginController implements Controller {
 
     private final UserManager userManager = new UserManager();
+    private final ProfileManager profileManager = new ProfileManager();
 
     @Override
     public String execute(HttpServletRequest request,
@@ -47,12 +50,24 @@ public class LoginController implements Controller {
                 return "/pages/auth/login.jsp";
             }
 
+            Profile profile = profileManager.findByUserId(user.getUserId());
+
             HttpSession session = request.getSession();
             request.changeSessionId();
 
             session.setAttribute("userId", user.getUserId());
             session.setAttribute("loginId", user.getLoginId());
             session.setAttribute("userName", user.getUserName());
+
+            String imageUrl = profile == null
+                    ? null
+                    : profile.getImageUrl();
+
+            if (imageUrl != null && !imageUrl.isBlank()) {
+                session.setAttribute("profileImageUrl", imageUrl);
+            } else {
+                session.removeAttribute("profileImageUrl");
+            }
 
             return "redirect:/";
 
