@@ -31,6 +31,7 @@ List<Tag> tags = (List<Tag>) request.getAttribute("tags");
 Integer activeObj = (Integer) request.getAttribute("activeMemberCount");
 int activeMemberCount = (activeObj == null) ? 0 : activeObj.intValue();
 boolean scrapped = Boolean.TRUE.equals(request.getAttribute("scrapped"));
+boolean applied = Boolean.TRUE.equals(request.getAttribute("applied"));
 
 ProjectStatus st = project.getStatus();
 String statusText = "모집 중";
@@ -241,6 +242,10 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 						<%
 						if (isOwner) {
 						%>
+						<%
+						} else if (applied) {
+						%>
+						<span class="btn btn-primary disabled">이미 지원했어요</span>
 						<%
 						} else if (recruiting && !full && !expired) {
 						%>
