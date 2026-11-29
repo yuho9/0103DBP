@@ -2,49 +2,41 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 
+<c:set var="ctx" value="${pageContext.request.contextPath}" />
+
 <header class="site-header">
 
-    <a class="brand"
-       href="${pageContext.request.contextPath}/login">
-
+    <a class="brand" href="${ctx}/">
         <img
-            src="${pageContext.request.contextPath}/assets/logo-mark.png"
+            src="${ctx}/assets/logo-mark.png"
             alt="팀플 매칭 로고"
             class="brand-logo">
-
         <span>팀플 매칭</span>
     </a>
 
     <nav class="header-nav" aria-label="주요 메뉴">
 
-        <a class="header-nav-link"
-           href="${pageContext.request.contextPath}/pages/project/project-list.jsp">
+        <a class="header-nav-link" href="${ctx}/projects">
             프로젝트 탐색
         </a>
 
-        <a class="header-nav-link"
-           href="${pageContext.request.contextPath}/pages/portfolio/member-list.jsp">
+        <a class="header-nav-link" href="${ctx}/members">
             팀원 탐색
         </a>
 
         <c:choose>
             <c:when test="${not empty sessionScope.userId}">
-
-                <a class="header-nav-link"
-                   href="${pageContext.request.contextPath}/mypage">
+                <a class="header-nav-link" href="${ctx}/mypage">
                     마이페이지
                 </a>
-
             </c:when>
 
             <c:otherwise>
-
                 <a class="header-nav-link"
-                   href="${pageContext.request.contextPath}/login"
+                   href="${ctx}/login"
                    onclick="return checkMyPageLogin(event);">
                     마이페이지
                 </a>
-
             </c:otherwise>
         </c:choose>
 
@@ -53,26 +45,28 @@
     <div class="header-user-area">
 
         <c:choose>
+
             <c:when test="${not empty sessionScope.userId}">
 
                 <a class="header-profile"
-                   href="${pageContext.request.contextPath}/mypage"
+                   href="${ctx}/mypage"
                    aria-label="마이페이지로 이동">
 
                     <c:choose>
                         <c:when test="${not empty sessionScope.profileImageUrl}">
 
                             <img
-                                src="${pageContext.request.contextPath}${sessionScope.profileImageUrl}"
+                                src="${ctx}${sessionScope.profileImageUrl}"
                                 alt="내 프로필"
-                                class="header-profile-image">
+                                class="header-profile-image"
+                                onerror="this.onerror=null;this.src='${ctx}/assets/som.png';">
 
                         </c:when>
 
                         <c:otherwise>
 
                             <img
-                                src="${pageContext.request.contextPath}/assets/som.png"
+                                src="${ctx}/assets/som.png"
                                 alt="기본 프로필"
                                 class="header-profile-image">
 
@@ -83,7 +77,7 @@
 
                 <form class="header-logout-form"
                       method="post"
-                      action="${pageContext.request.contextPath}/logout">
+                      action="${ctx}/logout">
 
                     <button type="submit"
                             class="header-auth-btn">
@@ -96,12 +90,12 @@
 
             <c:otherwise>
 
-                <a class="header-auth-btn"
-                   href="${pageContext.request.contextPath}/login">
+                <a class="header-auth-btn" href="${ctx}/login">
                     로그인
                 </a>
 
             </c:otherwise>
+
         </c:choose>
 
     </div>
