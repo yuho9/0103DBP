@@ -85,7 +85,7 @@ public class TeamProposalDAO {
 
                 checkExistingProposal(conn, projectId, receiverId);
 
-                insertProposal(conn, projectId, senderId,
+                insertProposal(conn, projectId,
                         receiverId, message.trim());
 
                 conn.commit();
@@ -201,20 +201,19 @@ public class TeamProposalDAO {
     }
 
     private void insertProposal(Connection conn, long projectId,
-                                long senderId, long receiverId,
+                                long receiverId,
                                 String message) throws SQLException {
 
         String sql = "INSERT INTO PROPOSAL "
-                + "(PROJECT_ID, SENDER_ID, RECEIVER_ID, MESSAGE, "
+                + "(PROJECT_ID, RECEIVER_ID, MESSAGE, "
                 + "PROPOSED_AT, STATUS) "
-                + "VALUES (?, ?, ?, ?, SYSTIMESTAMP, 'PENDING')";
+                + "VALUES (?, ?, ?, SYSTIMESTAMP, 'PENDING')";
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 
             pstmt.setLong(1, projectId);
-            pstmt.setLong(2, senderId);
-            pstmt.setLong(3, receiverId);
-            pstmt.setString(4, message);
+            pstmt.setLong(2, receiverId);
+            pstmt.setString(3, message);
 
             pstmt.executeUpdate();
         }

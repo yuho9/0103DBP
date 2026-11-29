@@ -31,7 +31,10 @@
     </select>
 
     <select id="countSentProposals" parameterType="long" resultType="long">
-        SELECT COUNT(*) FROM PROPOSAL WHERE SENDER_ID = #{userId}
+        SELECT COUNT(*)
+        FROM PROPOSAL PR
+        JOIN PROJECT P ON PR.PROJECT_ID = P.PROJECT_ID
+        WHERE P.OWNER_ID = #{userId}
     </select>
 
     <select id="countAppliedProjects" parameterType="long" resultType="long">
