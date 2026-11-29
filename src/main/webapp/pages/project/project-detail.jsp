@@ -71,6 +71,7 @@ if (tags != null) {
 
 boolean recruiting = (st == null || st == ProjectStatus.RECRUITING);
 boolean full = activeMemberCount >= project.getMaxMembers();
+boolean expired = project.getRecruitmentEnd() != null && project.getRecruitmentEnd().isBefore(LocalDate.now());
 
 String closedText = "모집이 마감되었어요";
 if (st == ProjectStatus.IN_PROGRESS)
@@ -241,7 +242,7 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 						if (isOwner) {
 						%>
 						<%
-						} else if (recruiting && !full) {
+						} else if (recruiting && !full && !expired) {
 						%>
 						<a class="btn btn-primary"
 							href="<%=ctx%>/projects/apply?projectId=<%=project.getProjectId()%>">
