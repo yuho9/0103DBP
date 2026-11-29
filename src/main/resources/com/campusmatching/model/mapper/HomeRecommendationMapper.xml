@@ -42,7 +42,7 @@
     <select id="findProfileSkills" parameterType="long" resultType="string">
         SELECT PS.SKILL_NAME
         FROM PROFILE_SKILL PS
-        JOIN PROFILE PR ON PR.PROFILE_ID = PS.PROFILE_ID
+       JOIN PROFILE PR ON PR.USER_ID = PS.USER_ID
         WHERE PR.USER_ID = #{userId}
     </select>
 

@@ -28,7 +28,7 @@ public class MemberSearchDAO {
                    + "WHERE p.nickname LIKE '%' || ? || '%' "
                    + "   OR p.desired_position LIKE '%' || ? || '%' "
                    + "   OR p.desired_project LIKE '%' || ? || '%' "
-                   + "   OR EXISTS (SELECT 1 FROM profile_skill ks WHERE ks.profile_id = p.profile_id "
+                   + "   OR EXISTS (SELECT 1 FROM profile_skill ks WHERE ks.user_id = p.user_id "
                    + "              AND UPPER(ks.skill_name) LIKE '%' || UPPER(?) || '%') "
                    + "ORDER BY u.user_id DESC";
         String k = keyword.trim();
@@ -43,7 +43,7 @@ public class MemberSearchDAO {
             sql.append("AND (p.nickname LIKE '%' || ? || '%' "
                      + "OR p.desired_position LIKE '%' || ? || '%' "
                      + "OR p.desired_project LIKE '%' || ? || '%' "
-                     + "OR EXISTS (SELECT 1 FROM profile_skill ks WHERE ks.profile_id = p.profile_id "
+                     + "OR EXISTS (SELECT 1 FROM profile_skill ks WHERE ks.user_id = p.user_id "
                      + "           AND UPPER(ks.skill_name) LIKE '%' || UPPER(?) || '%')) ");
             String k = cond.getKeyword().trim();
             param.add(k); param.add(k); param.add(k); param.add(k);
@@ -67,7 +67,7 @@ public class MemberSearchDAO {
         }
         if (!tags.isEmpty()) {
             sql.append("AND (SELECT COUNT(DISTINCT UPPER(ps.skill_name)) FROM profile_skill ps "
-                     + "WHERE ps.profile_id = p.profile_id AND UPPER(ps.skill_name) IN (");
+                     + "WHERE ps.user_id = p.user_id AND UPPER(ps.skill_name) IN (");
             for (int i = 0; i < tags.size(); i++) {
                 sql.append(i == 0 ? "?" : ", ?");
                 param.add(tags.get(i).toUpperCase());

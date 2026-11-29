@@ -15,23 +15,26 @@ public class ProfileManager {
 
     private final ProfileDAO profileDAO = new ProfileDAO();
 
-    public Profile findByUserId(Long userId) throws SQLException {
-        if (userId == null || userId <= 0) {
-            throw new IllegalArgumentException(
-                    "올바르지 않은 사용자 ID입니다."
-            );
-        }
 
-        Profile profile = profileDAO.findByUserId(userId);
-
-        if (profile != null
-                && profile.getImageFilePath() != null
-                && !profile.getImageFilePath().isBlank()) {
-            profile.setImageUrl("/profile/image");
-        }
-
-        return profile;
+public Profile findByUserId(Long userId) throws SQLException {
+    if (userId == null || userId <= 0) {
+        throw new IllegalArgumentException(
+                "올바르지 않은 사용자 ID입니다."
+        );
     }
+
+    Profile profile = profileDAO.findByUserId(userId);
+
+    if (profile != null
+            && profile.getImageFilePath() != null
+            && !profile.getImageFilePath().isBlank()) {
+
+        profile.setImageUrl("/profile/image?userId=" + userId);
+    }
+
+    return profile;
+}
+
     
 
 public Profile findOrInitializeByUserId(Long userId)

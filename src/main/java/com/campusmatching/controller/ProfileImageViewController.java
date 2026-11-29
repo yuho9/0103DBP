@@ -5,6 +5,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import com.campusmatching.model.domain.Profile;
+import com.campusmatching.model.service.PortfolioManager;
 import com.campusmatching.model.service.ProfileImageStorage;
 import com.campusmatching.model.service.ProfileManager;
 
@@ -16,6 +17,9 @@ public class ProfileImageViewController implements Controller {
 
     private final ProfileManager profileManager =
             new ProfileManager();
+
+    private final PortfolioManager portfolioManager =
+            new PortfolioManager();
 
     private final ProfileImageStorage imageStorage =
             new ProfileImageStorage();
@@ -33,21 +37,64 @@ public class ProfileImageViewController implements Controller {
 
         HttpSession session = request.getSession(false);
 
-        if (session == null
-                || !(session.getAttribute("userId") instanceof Long)) {
+        Long viewerId = null;
+
+        if (session != null
+                && session.getAttribute("userId") instanceof Long) {
+            viewerId = (Long) session.getAttribute("userId");
+        }
+
+        String userIdParam = request.getParameter("userId");
+
+        Long targetUserId;
+
+        if (userIdParam == null || userIdParam.isBlank()) {
+            if (viewerId == null) {
+                response.sendError(
+                        HttpServletResponse.SC_UNAUTHORIZED
+                );
+                return null;
+            }
+
+            targetUserId = viewerId;
+
+        } else {
+            try {
+                targetUserId = Long.valueOf(userIdParam);
+
+                if (targetUserId <= 0) {
+                    throw new NumberFormatException();
+                }
+
+            } catch (NumberFormatException e) {
+                response.sendError(
+                        HttpServletResponse.SC_BAD_REQUEST
+                );
+                return null;
+            }
+        }
+
+        boolean isOwner = viewerId != null
+                && viewerId.equals(targetUserId);
+
+        if (!isOwner
+                && portfolioManager.findPublicMainByOwnerId(
+                        targetUserId
+                ) == null) {
+
             response.sendError(
-                    HttpServletResponse.SC_UNAUTHORIZED
+                    HttpServletResponse.SC_NOT_FOUND
             );
             return null;
         }
 
-        Long userId = (Long) session.getAttribute("userId");
-
-        Profile profile = profileManager.findByUserId(userId);
+        Profile profile =
+                profileManager.findByUserId(targetUserId);
 
         if (profile == null
                 || profile.getImageFilePath() == null
                 || profile.getImageFilePath().isBlank()) {
+
             response.sendError(
                     HttpServletResponse.SC_NOT_FOUND
             );

@@ -27,7 +27,7 @@
                   OR p.desired_position LIKE '%' || #{kw} || '%'
                   OR p.desired_project LIKE '%' || #{kw} || '%'
                   OR EXISTS (SELECT 1 FROM profile_skill ks
-                             WHERE ks.profile_id = p.profile_id
+                            WHERE ks.user_id = p.user_id
                                AND UPPER(ks.skill_name) LIKE '%' || UPPER(#{kw}) || '%'))
             </if>
             <if test="position != null">
@@ -38,7 +38,7 @@
             </if>
             <if test="tagCount > 0">
                 AND (SELECT COUNT(DISTINCT UPPER(ps.skill_name)) FROM profile_skill ps
-                     WHERE ps.profile_id = p.profile_id
+                    WHERE ps.user_id = p.user_id
                        AND UPPER(ps.skill_name) IN
                        <foreach collection="tags" item="tag" open="(" separator="," close=")">#{tag}</foreach>
                     ) = #{tagCount}

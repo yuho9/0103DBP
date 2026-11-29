@@ -1,11 +1,11 @@
 
 package com.campusmatching.controller;
 
-import com.campusmatching.model.dao.ProfileDAO;
 import com.campusmatching.model.domain.Portfolio;
 import com.campusmatching.model.domain.Profile;
 import com.campusmatching.model.service.AchievementManager;
 import com.campusmatching.model.service.PortfolioManager;
+import com.campusmatching.model.service.ProfileManager;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -13,9 +13,14 @@ import jakarta.servlet.http.HttpSession;
 
 public class PortfolioDetailController implements Controller {
 
-    private final PortfolioManager portfolioManager = new PortfolioManager();
-    private final ProfileDAO profileDAO = new ProfileDAO();
-    private final AchievementManager achievementManager = new AchievementManager();
+    private final PortfolioManager portfolioManager =
+            new PortfolioManager();
+
+    private final ProfileManager profileManager =
+            new ProfileManager();
+
+    private final AchievementManager achievementManager =
+            new AchievementManager();
 
     @Override
     public String execute(HttpServletRequest request,
@@ -84,7 +89,7 @@ public class PortfolioDetailController implements Controller {
             fromMembers = true;
         }
 
-        Profile profile = profileDAO.findByUserId(ownerId);
+        Profile profile = profileManager.findByUserId(ownerId);
 
         if (profile == null) {
             profile = new Profile();
@@ -94,7 +99,6 @@ public class PortfolioDetailController implements Controller {
         request.setAttribute("portfolio", portfolio);
         request.setAttribute("isOwnerView", isOwnerView);
         request.setAttribute("fromMembers", fromMembers);
-
         request.setAttribute("profile", profile);
 
         request.setAttribute(

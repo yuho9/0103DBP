@@ -120,3 +120,70 @@
 .portfolio-form-main .pdf-remove-value {
     display: none;
 }
+.portfolio-owner-profile {
+    margin-bottom: 28px;
+}
+
+.portfolio-owner-profile .profile-card {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.portfolio-owner-profile .portfolio-profile-status {
+    font-size: 13px;
+    font-weight: 700;
+    color: #570c28;
+}
+
+.portfolio-owner-profile .portfolio-owner-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+}
+.portfolio-hero-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+}
+
+.portfolio-hero-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.portfolio-owner-actions-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    margin-top: 8px;
+}
+
+.portfolio-owner-actions-top form {
+    margin: 0;
+}
+
+.portfolio-owner-actions-top .portfolio-btn,
+.portfolio-owner-actions-top button.portfolio-btn {
+    white-space: nowrap;
+}
+
+.portfolio-owner-profile .portfolio-owner-actions {
+    display: none;
+}
+@media (max-width: 900px) {
+    .portfolio-hero-top {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .portfolio-owner-actions-top {
+        justify-content: flex-start;
+    }
+}
