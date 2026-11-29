@@ -46,7 +46,7 @@
 
     <div class="searchbar">
         <form id="searchForm" method="get" action="<%= ctx %>/projects">
-            <input class="input" type="text" name="keyword" placeholder="프로젝트 이름이나 키워드를 검색하세요">
+            <input class="input" type="text" name="keyword" placeholder="프로젝트 이름을 검색하세요.">
             <button type="submit" class="btn btn-outline">검색</button>
         </form>
         <a class="btn btn-primary" href="<%= ctx %>/projects/new">+ 프로젝트 만들기</a>
