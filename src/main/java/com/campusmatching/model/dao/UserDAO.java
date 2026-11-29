@@ -137,7 +137,7 @@ public class UserDAO {
 
 	public int withdraw(Long userId, String passwordHash) throws SQLException {
 
-		String sql = "UPDATE USER_INFO " + "SET ACCOUNT_STATUS = 'WITHDRAWN', " + "WITHDRAWN_AT = SYSTIMESTAMP "
+		String sql = "UPDATE USER_INFO " + "SET ACCOUNT_STATUS = 'WITHDRAWN', " + "WITHDRAWN_AT = SYSDATE "
 				+ "WHERE USER_ID = ? " + "AND PASSWORD_HASH = ? " + "AND ACCOUNT_STATUS = 'ACTIVE'";
 
 		JDBCUtil jdbcUtil = new JDBCUtil();

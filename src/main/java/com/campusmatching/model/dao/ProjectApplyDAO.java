@@ -312,7 +312,7 @@ public class ProjectApplyDAO {
 
         String sql = "INSERT INTO APPLICATION "
                 + "(APPLICANT_ID, PROJECT_ID, MESSAGE, APPLIED_AT, STATUS) "
-                + "VALUES (?, ?, ?, CURRENT_TIMESTAMP, 'PENDING')";
+                + "VALUES (?, ?, ?, SYSDATE, 'PENDING')";
 
         try (PreparedStatement pstmt = conn.prepareStatement(
                 sql, new String[] { "APPLICATION_ID" })) {
@@ -349,7 +349,7 @@ public class ProjectApplyDAO {
         String sql = "INSERT INTO PORTFOLIO_SNAPSHOT "
                 + "(APPLICATION_ID, ORIGINAL_PORTFOLIO_ID, "
                 + "TITLE, DESCRIPTION, CAPTURED_AT) "
-                + "VALUES (?, ?, ?, ?, CURRENT_TIMESTAMP)";
+                + "VALUES (?, ?, ?, ?, SYSDATE)";
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 

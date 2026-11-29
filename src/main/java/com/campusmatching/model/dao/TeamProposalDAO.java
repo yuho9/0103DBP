@@ -207,7 +207,7 @@ public class TeamProposalDAO {
         String sql = "INSERT INTO PROPOSAL "
                 + "(PROJECT_ID, RECEIVER_ID, MESSAGE, "
                 + "PROPOSED_AT, STATUS) "
-                + "VALUES (?, ?, ?, SYSTIMESTAMP, 'PENDING')";
+                + "VALUES (?, ?, ?, SYSDATE, 'PENDING')";
 
         try (PreparedStatement pstmt = conn.prepareStatement(sql)) {
 

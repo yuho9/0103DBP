@@ -61,7 +61,7 @@ public class DashboardStatsDAO {
 
     private List<UpcomingSchedule> findUpcomingSchedules(long projectId) throws SQLException {
         String sql = "SELECT schedule_id, title, start_at FROM schedule " +
-                "WHERE project_id = ? AND end_at > SYSTIMESTAMP " +
+        		"WHERE project_id = ? AND end_at > SYSDATE " +
                 "ORDER BY start_at ASC FETCH FIRST 5 ROWS ONLY";
         JDBCUtil jdbc = new JDBCUtil();
         try {

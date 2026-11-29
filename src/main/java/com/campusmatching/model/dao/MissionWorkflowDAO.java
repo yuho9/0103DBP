@@ -27,7 +27,7 @@ public class MissionWorkflowDAO {
         return transaction(jdbc -> {
             String status = lockMission(jdbc, projectId, missionId);
             if (status == null || "PENDING_APPROVAL".equals(status) || "COMPLETED".equals(status)) return false;
-            int count = update(jdbc, "UPDATE mission_assignment SET status = 'DONE', completed_at = SYSTIMESTAMP "
+            int count = update(jdbc, "UPDATE mission_assignment SET status = 'DONE', completed_at = SYSDATE "
                     + "WHERE mission_id = ? AND project_member_id = ? "
                     + "AND status IN ('TODO', 'IN_PROGRESS', 'REWORK_REQUIRED') "
                     + "AND EXISTS (SELECT 1 FROM project_member pm WHERE pm.project_member_id = ? "
@@ -61,7 +61,7 @@ public class MissionWorkflowDAO {
             String status = lockMission(jdbc, projectId, missionId);
             if (!"PENDING_APPROVAL".equals(status) || !isActiveMember(jdbc, projectId, leaderMemberId)) return false;
             return update(jdbc, "UPDATE mission SET status = 'COMPLETED', "
-                    + "approved_member_id = ?, approved_at = SYSTIMESTAMP "
+            		+ "approved_member_id = ?, approved_at = SYSDATE "
                     + "WHERE mission_id = ? AND project_id = ? AND status = 'PENDING_APPROVAL'",
                     leaderMemberId, missionId, projectId) == 1;
         });
