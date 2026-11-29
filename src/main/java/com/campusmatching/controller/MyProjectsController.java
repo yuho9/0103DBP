@@ -38,8 +38,7 @@ public class MyProjectsController implements Controller {
                 return null;
             }
             String action = request.getParameter("action");
-            if (projectId <= 0 || !("delete".equals(action) || "start".equals(action)
-                    || "fail".equals(action) || "complete".equals(action))) {
+            if (projectId <= 0 || !"delete".equals(action)) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST);
                 return null;
             }
@@ -62,6 +61,7 @@ public class MyProjectsController implements Controller {
                 session.setAttribute("myProjectsToken", UUID.randomUUID().toString());
             }
         }
+        dao.refreshExpiredProjects(userId);
         String tab = request.getParameter("tab");
         if (!"joined".equals(tab) && !"completed".equals(tab)) tab = "created";
         Map<String, Integer> projectCounts = new HashMap<>();

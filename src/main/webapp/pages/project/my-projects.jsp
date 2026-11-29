@@ -53,7 +53,7 @@
       </c:when>
       <c:otherwise>
         <c:forEach var="p" items="${projects}">
-          <article class="data-card">
+          <article class="data-card ${activeTab eq 'joined' ? 'clickable-project' : ''}">
             <div class="card-head"><span class="status"><c:out value="${activeTab eq 'created' ? p.recruitmentLabel : p.statusLabel}" /></span>
               <span class="small text-muted">프로젝트 · <c:out value="${p.projectId}" /></span></div>
             <div class="project-title-row"><h2><c:out value="${p.title}" /></h2>
@@ -63,7 +63,7 @@
             <c:if test="${activeTab eq 'joined'}">
               <div class="progress-row"><span>프로젝트 진행 현황</span><strong><c:out value="${p.progress}" />%</strong></div>
               <div class="progress-track" role="progressbar" aria-label="프로젝트 진행률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${p.progress}"><div class="progress-fill" style="width:${p.progress}%"></div></div>
-              <div class="card-actions"><a class="btn small" href="${pageContext.request.contextPath}/myproject/dashboard?projectId=${p.projectId}">프로젝트 현황 보기</a></div>
+              <a class="dashboard-link" href="${pageContext.request.contextPath}/myproject/dashboard?projectId=${p.projectId}" aria-label="${p.title} 대시보드 이동"></a>
             </c:if>
             <c:if test="${activeTab eq 'created' and p.leader}">
               <div class="card-actions">
@@ -93,27 +93,6 @@
     </c:choose>
   </div>
   <div class="helper-strip">생성한 프로젝트는 달성 여부와 관계없이 유지됩니다. 달성한 프로젝트는 참여중 목록에도 나타나며, 종료되면 종료된 목록으로 이동합니다.</div>
-  <c:if test="${activeTab eq 'created' and not empty projects}">
-    <details class="demo-tools"><summary>프로젝트 상태 변경</summary>
-      <p class="card-footnote">미처리 지원·제안은 먼저 처리해 주세요. 활동 기록이 있는 프로젝트는 삭제할 수 없습니다.</p>
-      <c:forEach var="p" items="${projects}">
-        <c:if test="${p.leader and (p.status eq 'RECRUITING' or p.status eq 'IN_PROGRESS')}">
-          <p class="demo-project"><c:out value="${p.title}" /></p>
-          <form class="demo-actions" method="post" action="${pageContext.request.contextPath}/my-projects" onsubmit="return confirm('프로젝트 상태를 확정하시겠습니까?');">
-            <input type="hidden" name="projectId" value="${p.projectId}">
-            <input type="hidden" name="token" value="${sessionScope.myProjectsToken}">
-            <c:choose>
-              <c:when test="${p.status eq 'RECRUITING'}">
-                <button class="btn primary small" type="submit" name="action" value="start">달성 처리 · 프로젝트 시작</button>
-                <button class="btn danger small" type="submit" name="action" value="fail">미달성 처리</button>
-              </c:when>
-              <c:otherwise><button class="btn primary small" type="submit" name="action" value="complete">프로젝트 종료</button></c:otherwise>
-            </c:choose>
-          </form>
-        </c:if>
-      </c:forEach>
-    </details>
-  </c:if>
 </div></section>
 </main>
 <jsp:include page="../common/footer.jsp" />

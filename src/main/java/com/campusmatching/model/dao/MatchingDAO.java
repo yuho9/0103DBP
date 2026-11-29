@@ -142,6 +142,10 @@ public class MatchingDAO {
                     pstmt.setLong(3, projectId);
                     if (pstmt.executeUpdate() != 1) { conn.rollback(); return false; }
                 }
+                if ("ACCEPTED".equals(decision)) {
+                    checkProjectAchievement(conn, projectId, ownerId, maxMembers);
+                }
+
                 conn.commit();
                 return true;
             } catch (SQLException | RuntimeException e) {
@@ -178,6 +182,90 @@ public class MatchingDAO {
             pstmt.setLong(1, projectId);
             pstmt.setLong(2, memberId);
             return pstmt.executeUpdate() == 1;
+        }
+    }
+    private void checkProjectAchievement(
+            Connection conn, long projectId,
+            long ownerId, int maxMembers) throws SQLException {
+
+        int currentMembers = 1;
+
+        String countSql = """
+            SELECT COUNT(DISTINCT USER_ID)
+            FROM PROJECT_MEMBER
+            WHERE PROJECT_ID = ?
+              AND USER_ID <> ?
+              AND STATUS = 'ACTIVE'
+            """;
+
+        try (PreparedStatement ps = conn.prepareStatement(countSql)) {
+
+            ps.setLong(1, projectId);
+            ps.setLong(2, ownerId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (rs.next()) {
+                    currentMembers += rs.getInt(1);
+                }
+            }
+        }
+
+        if (currentMembers < maxMembers) {
+            return;
+        }
+
+        String leaderSql = """
+            INSERT INTO PROJECT_MEMBER
+                (PROJECT_ID, USER_ID, MEMBER_ROLE, JOINED_AT, STATUS)
+            SELECT ?, ?, 'LEADER', SYSTIMESTAMP, 'ACTIVE'
+            FROM DUAL
+            WHERE NOT EXISTS (
+                SELECT 1
+                FROM PROJECT_MEMBER
+                WHERE PROJECT_ID = ?
+                  AND USER_ID = ?
+            )
+            """;
+
+        try (PreparedStatement ps = conn.prepareStatement(leaderSql)) {
+            ps.setLong(1, projectId);
+            ps.setLong(2, ownerId);
+            ps.setLong(3, projectId);
+            ps.setLong(4, ownerId);
+            ps.executeUpdate();
+        }
+
+        String checkLeaderSql = """
+            SELECT COUNT(*)
+            FROM PROJECT_MEMBER
+            WHERE PROJECT_ID = ?
+              AND USER_ID = ?
+              AND MEMBER_ROLE = 'LEADER'
+              AND STATUS = 'ACTIVE'
+            """;
+
+        try (PreparedStatement ps =
+                conn.prepareStatement(checkLeaderSql)) {
+            ps.setLong(1, projectId);
+            ps.setLong(2, ownerId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+                if (!rs.next() || rs.getInt(1) != 1) {
+                    throw new SQLException("팀장 정보를 확인할 수 없습니다.");
+                }
+            }
+        }
+
+        String updateSql = """
+            UPDATE PROJECT
+            SET STATUS = 'IN_PROGRESS'
+            WHERE PROJECT_ID = ?
+              AND STATUS = 'RECRUITING'
+            """;
+
+        try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
+            ps.setLong(1, projectId);
+            ps.executeUpdate();
         }
     }
 }

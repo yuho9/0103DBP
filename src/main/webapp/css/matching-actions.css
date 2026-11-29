@@ -9,3 +9,18 @@
 .matching-page .demo-tools .demo-project { margin:12px 0 0; color:var(--text,#171717); font-size:13px; font-weight:700; }
 .matching-page .demo-tools .btn.primary { background:var(--burgundy,#570C28); border-color:var(--burgundy,#570C28); color:#fff; }
 .matching-page .demo-tools .btn.danger { color:#A33A49; border-color:#E5C6CD; }
+
+.matching-page .clickable-project {
+    position: relative;
+    cursor: pointer;
+}
+
+.matching-page .clickable-project:hover {
+    border-color: var(--burgundy, #570C28);
+}
+
+.matching-page .clickable-project .dashboard-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+}

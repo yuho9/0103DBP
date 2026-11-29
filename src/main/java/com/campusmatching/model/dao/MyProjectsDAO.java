@@ -152,7 +152,62 @@ public class MyProjectsDAO {
             return ps.executeUpdate();
         }
     }
+    public void refreshExpiredProjects(long userId) throws SQLException {
 
+        String lockSql = """
+            SELECT PROJECT_ID
+            FROM PROJECT
+            WHERE OWNER_ID = ?
+              AND STATUS = 'RECRUITING'
+              AND TRUNC(RECRUITMENT_END) < TRUNC(SYSDATE)
+            FOR UPDATE
+            """;
+
+        String updateSql = """
+            UPDATE PROJECT P
+            SET STATUS = 'FAILED'
+            WHERE P.OWNER_ID = ?
+              AND P.STATUS = 'RECRUITING'
+              AND TRUNC(P.RECRUITMENT_END) < TRUNC(SYSDATE)
+              AND P.MAX_MEMBERS > (
+                  SELECT 1 + COUNT(DISTINCT PM.USER_ID)
+                  FROM PROJECT_MEMBER PM
+                  WHERE PM.PROJECT_ID = P.PROJECT_ID
+                    AND PM.USER_ID <> P.OWNER_ID
+                    AND PM.STATUS = 'ACTIVE'
+              )
+            """;
+
+        try (Connection conn = connectionManager.getConnection()) {
+
+            conn.setAutoCommit(false);
+
+            try {
+                try (PreparedStatement ps = conn.prepareStatement(lockSql)) {
+                    ps.setLong(1, userId);
+
+                    try (ResultSet rs = ps.executeQuery()) {
+                        while (rs.next()) {
+                            // 모집이 만료된 프로젝트의 행을 잠근다.
+                        }
+                    }
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
+                    ps.setLong(1, userId);
+                    ps.executeUpdate();
+                }
+                	 
+                
+                conn.commit();
+
+            } catch (SQLException | RuntimeException e) {
+                conn.rollback();
+                throw e;
+            }
+        }
+    }
+    
     private String dateText(Date date) {
         return date == null ? "미정" : date.toLocalDate().toString();
     }
