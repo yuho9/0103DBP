@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
 <mapper namespace="com.campusmatching.model.mapper.HomeRecommendationMapper">
 
     <select id="findRecruitingProjects" resultType="map">
@@ -15,6 +16,7 @@
                   AND PM.STATUS = 'ACTIVE') AS "activeMemberCount"
         FROM PROJECT P
         WHERE P.STATUS = 'RECRUITING'
+          AND (P.RECRUITMENT_END IS NULL OR P.RECRUITMENT_END >= TRUNC(SYSDATE))
         <if test="userId != null">
             AND P.OWNER_ID != #{userId}
         </if>
@@ -52,17 +54,20 @@
     </select>
 
     <select id="findPortfolioInterests" parameterType="long" resultType="map">
-        SELECT TITLE AS "title", DESCRIPTION AS "description"
+        SELECT TITLE AS "title",
+               DESCRIPTION AS "description"
         FROM PORTFOLIO
         WHERE OWNER_ID = #{userId}
         ORDER BY IS_MAIN DESC, PORTFOLIO_ID DESC
     </select>
 
     <select id="findProjectInterests" parameterType="long" resultType="map">
-        SELECT TITLE AS "title", DESCRIPTION AS "description"
+        SELECT TITLE AS "title",
+               DESCRIPTION AS "description"
         FROM PROJECT
         WHERE OWNER_ID = #{userId}
           AND STATUS = 'RECRUITING'
+          AND (RECRUITMENT_END IS NULL OR RECRUITMENT_END >= TRUNC(SYSDATE))
         ORDER BY PROJECT_ID DESC
     </select>
 
