@@ -99,4 +99,144 @@
 		</choose>
 	</select>
 
+	<resultMap id="projectDetailMap"
+		type="com.campusmatching.model.domain.ProjectDetail"
+		autoMapping="false">
+
+		<id property="project.projectId" column="project_id" />
+
+		<result property="activeMemberCount"
+			column="active_member_count" />
+
+		<result property="scrapped" column="scrapped" />
+		<result property="applied" column="applied" />
+
+		<association property="project" resultMap="projectMap"
+			notNullColumn="project_id" />
+
+		<association property="category"
+			javaType="com.campusmatching.model.domain.Category"
+			notNullColumn="category_id">
+
+			<id property="categoryId" column="category_id" />
+			<result property="parentId" column="category_parent_id" />
+			<result property="name" column="category_name" />
+
+		</association>
+
+		<association property="parentCategory"
+			javaType="com.campusmatching.model.domain.Category"
+			notNullColumn="parent_category_id">
+
+			<id property="categoryId" column="parent_category_id" />
+			<result property="parentId" column="parent_category_parent_id" />
+			<result property="name" column="parent_category_name" />
+
+		</association>
+
+		<collection property="tags"
+			ofType="com.campusmatching.model.domain.Tag" notNullColumn="tag_id">
+
+			<id property="tagId" column="tag_id" />
+			<result property="name" column="tag_name" />
+			<result property="tagType" column="tag_type" />
+
+		</collection>
+
+	</resultMap>
+
+	<select id="findDetail" resultMap="projectDetailMap">
+
+		SELECT
+		p.project_id,
+		p.owner_id,
+		p.title,
+		p.description,
+		p.max_members,
+		p.recruitment_start,
+		p.recruitment_end,
+		p.start_date,
+		p.end_date,
+		p.status,
+		p.meeting_type,
+
+		c.category_id,
+		c.parent_id AS category_parent_id,
+		c.name AS category_name,
+
+		parent.category_id AS parent_category_id,
+		parent.parent_id AS parent_category_parent_id,
+		parent.name AS parent_category_name,
+
+		t.tag_id,
+		t.name AS tag_name,
+		t.tag_type,
+
+		(
+		SELECT COUNT(*)
+		FROM project_member pm
+		WHERE pm.project_id = p.project_id
+		AND pm.status = 'A'
+		) AS active_member_count,
+
+		<choose>
+			<when test="userId != null">
+				CASE
+				WHEN EXISTS (
+				SELECT 1
+				FROM project_scrap ps
+				WHERE ps.project_id = p.project_id
+				AND ps.user_id = #{userId}
+				)
+				THEN 1 ELSE 0
+				END
+			</when>
+			<otherwise>
+				0
+			</otherwise>
+		</choose>
+		AS scrapped,
+
+		<choose>
+			<when test="userId != null">
+				CASE
+				WHEN EXISTS (
+				SELECT 1
+				FROM application a
+				WHERE a.project_id = p.project_id
+				AND a.applicant_id = #{userId}
+				AND a.status IN ('P', 'V', 'A')
+				)
+				THEN 1 ELSE 0
+				END
+			</when>
+			<otherwise>
+				0
+			</otherwise>
+		</choose>
+		AS applied
+
+		FROM project p
+
+		LEFT JOIN project_category pc
+		ON pc.project_id = p.project_id
+
+		LEFT JOIN category c
+		ON c.category_id = pc.category_id
+
+		LEFT JOIN category parent
+		ON parent.category_id = c.parent_id
+
+		LEFT JOIN project_tag pt
+		ON pt.project_id = p.project_id
+
+		LEFT JOIN tag t
+		ON t.tag_id = pt.tag_id
+
+		WHERE p.project_id = #{projectId}
+
+		ORDER BY t.name
+
+	</select>
+
 </mapper>
