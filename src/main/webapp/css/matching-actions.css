@@ -24,3 +24,22 @@
     position: absolute;
     inset: 0;
 }
+
+/* 내 프로젝트 상태별 색상 */
+.matching-page #project-list .card-head .status.status-achieved {
+    background: #DCFCE7;
+    color: #15803D;
+    border-color: #86EFAC;
+}
+
+.matching-page #project-list .card-head .status.status-failed {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FCA5A5;
+}
+
+.matching-page #project-list .card-head .status.status-recruiting {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    border-color: #93C5FD;
+}
