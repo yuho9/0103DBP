@@ -54,7 +54,9 @@
       <c:otherwise>
         <c:forEach var="p" items="${projects}">
           <article class="data-card ${activeTab eq 'joined' ? 'clickable-project' : ''}">
-            <div class="card-head"><span class="status"><c:out value="${activeTab eq 'created' ? p.recruitmentLabel : p.statusLabel}" /></span>
+            <c:set var="projectStatusLabel" value="${activeTab eq 'created' ? p.recruitmentLabel : p.statusLabel}" />
+            <c:set var="projectStatusClass" value="${projectStatusLabel eq '달성' ? 'status-achieved' : projectStatusLabel eq '미달성' ? 'status-failed' : (projectStatusLabel eq '모집중' or projectStatusLabel eq '모집 중') ? 'status-recruiting' : ''}" />
+            <div class="card-head"><span class="status ${projectStatusClass}"><c:out value="${projectStatusLabel}" /></span>
               <span class="small text-muted">프로젝트 · <c:out value="${p.projectId}" /></span></div>
             <div class="project-title-row"><h2><c:out value="${p.title}" /></h2>
               <c:if test="${activeTab eq 'joined' and p.leader}"><span class="leader-badge" title="내가 운영하는 프로젝트">👑 팀장</span></c:if></div>
