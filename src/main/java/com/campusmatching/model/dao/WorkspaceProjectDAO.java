@@ -31,8 +31,6 @@ public class WorkspaceProjectDAO {
 
     public WorkspaceProject findLatestMine(long userId) throws SQLException {
         JDBCUtil jdbc = new JDBCUtil();
-        // 가장 최근 프로젝트: 프로젝트 ID 내림차순 (활동 중 팀원 혹은 탈퇴하지 않은 소유자).
-        // 소유자여도 LEFT 기록이 있으면 메인에 다시 표시하지 않는다.
         jdbc.setSqlAndParameters("SELECT p.project_id, p.title, p.description, p.owner_id FROM project p " +
                 "WHERE EXISTS (SELECT 1 FROM project_member pm WHERE pm.project_id = p.project_id " +
                 "AND pm.user_id = ? AND pm.status = 'A') " +

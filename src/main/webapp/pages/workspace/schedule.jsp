@@ -11,16 +11,20 @@
 </head>
 <body>
 <%@ include file="/pages/common/header.jsp" %>
-<div class="workspace"><%@ include file="/pages/workspace/workspace-sidebar.jsp" %><main class="content"><small class="eyebrow">PLAN TOGETHER</small><h1>일정 관리</h1><p class="muted">팀원들과 일정을 공유하고 함께 가능한 시간을 확인하세요.</p>
-<div class="section-head">
-    <div class="week-nav">
-        <button class="btn secondary" id="prev-week" type="button">이전 주</button>
-        <h2 id="week-title"></h2>
-        <button class="btn secondary" id="next-week" type="button">다음 주</button>
+<div class="workspace">
+    <%@ include file="/pages/workspace/workspace-sidebar.jsp" %>
+    <main class="content">
+    <small class="eyebrow">PLAN TOGETHER</small>
+    <h1>일정 관리</h1>
+    <p class="muted">팀원들과 일정을 공유하고 함께 가능한 시간을 확인하세요.</p>
+    <div class="section-head">
+        <div class="week-nav">
+            <button class="btn secondary" id="prev-week" type="button">이전 주</button>
+            <h2 id="week-title"></h2>
+            <button class="btn secondary" id="next-week" type="button">다음 주</button>
+        </div>
     </div>
-</div>
 
-<!-- GET /myproject/schedule 에서 조회한 실제 Oracle SCHEDULE 데이터 -->
 <div id="db-schedules" hidden data-project-id="${projectId}"
      data-context-path="${pageContext.request.contextPath}">
   <c:forEach var="item" items="${schedules}">
@@ -33,7 +37,6 @@
           data-can-edit="${item.canEdit}"></span>
   </c:forEach>
 </div>
-<!-- DB의 요일별 반복 가능 시간: 월=1 ... 일=7 -->
 <div id="db-availability" hidden data-my-member-id="${myProjectMemberId}">
   <c:forEach var="member" items="${availabilityMemberDetails}">
     <span class="db-availability-member" data-member-id="${member.memberId}"

@@ -12,12 +12,10 @@ import java.util.Set;
 import com.campusmatching.model.domain.MemberAvailability;
 import com.campusmatching.model.service.ConnectionManager;
 
-/** AVAILABILITY: 요일(월=1~일=7), CHAR HH:mm, ACTIVE 프로젝트 팀원 기준. */
 public class MemberAvailabilityDAO {
     private final ConnectionManager connectionManager = new ConnectionManager();
 
 
-    /** 팀원 이름과 역할은 실제 ACTIVE 프로젝트 참여자만 조회한다. */
     public List<com.campusmatching.model.domain.AvailabilityMember> findActiveMemberDetails(long projectId) throws SQLException {
         String sql = "SELECT pm.project_member_id, u.user_name, pm.member_role " +
                 "FROM project_member pm JOIN user_info u ON u.user_id = pm.user_id " +
@@ -68,11 +66,6 @@ public class MemberAvailabilityDAO {
         return result;
     }
 
-    /**
-     * 현재 로그인한 ACTIVE 팀원의 반복 가능 시간 전체 교체.
-     * 한 Connection에서 DELETE+INSERT를 원자적으로 처리한다.
-     * projectMemberId는 클라이언트가 아니라 서버의 로그인 userId로 검증한다.
-     */
     public void replaceMine(long projectId, long userId, List<MemberAvailability> ranges)
             throws SQLException {
         String memberSql = "SELECT project_member_id FROM project_member " +
@@ -125,7 +118,6 @@ public class MemberAvailabilityDAO {
             if (s >= e || s % 30 != 0 || (e != 1439 && e % 30 != 0)) {
                 throw new IllegalArgumentException("30분 단위 시간 범위 오류");
             }
-            // 마지막 슬롯은 23:30~23:59의 DB 제약범위를 23:30~24:00 화면 칸에 대응시킨다.
             int endSlot = e == 1439 ? 48 : e / 30;
             for (int slot = s / 30; slot < endSlot; slot++) {
                 if (!slots.add(day * 48 + slot)) throw new IllegalArgumentException("가능 시간이 중복됩니다.");

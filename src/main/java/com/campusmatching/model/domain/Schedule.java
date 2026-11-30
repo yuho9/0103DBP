@@ -2,7 +2,6 @@ package com.campusmatching.model.domain;
 
 import java.time.LocalDateTime;
 
-/** Oracle SCHEDULE 테이블의 한 행. */
 public class Schedule {
     private final long scheduleId;
     private final String title;

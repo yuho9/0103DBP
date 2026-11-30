@@ -2,7 +2,6 @@ package com.campusmatching.model.domain;
 
 import java.util.List;
 
-/** 대시보드 표시용 집계 DTO (테이블 자체가 아님). */
 public class DashboardStats {
     private final int missionCount;
     private final int completedMissionCount;

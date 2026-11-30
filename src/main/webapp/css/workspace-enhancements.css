@@ -1,4 +1,3 @@
-/* 일정 입력: 다이얼로그 자체는 스크롤 없이, 시간표 안에서만 스크롤. */
 #availability-dialog.availability-dialog { width:min(1040px,96vw); max-height:90dvh; height:min(800px,90dvh); padding:0; overflow:hidden; box-sizing:border-box; }
 #availability-dialog .availability-dialog-layout { display:flex; flex-direction:column; height:100%; min-height:0; }
 #availability-dialog .availability-dialog-top { flex:0 0 auto; padding:18px 22px 10px; }
@@ -8,7 +7,7 @@
 #availability-dialog .availability-toolbar-actions { display:flex; gap:8px; }
 #availability-dialog .availability-scroll { flex:1 1 auto; min-height:0; max-height:none; overflow:auto; margin:0 12px 12px 22px; overscroll-behavior:contain; }
 #availability-dialog .availability-grid { margin:0; }
-/* 일주일 내내 아무도 불가능한 구간: 접기/펼치기 */
+
 #weekly-calendar .calendar-collapsed td { height:31px; padding:0; background:#f5f1ef; }
 #weekly-calendar .calendar-expand { width:100%; border:0; background:transparent; color:#75666d; font-size:12px; padding:7px 12px; cursor:pointer; text-align:center; }
 #weekly-calendar .calendar-expand:hover { background:#ede5e7; color:#650d2b; }
@@ -17,14 +16,13 @@
 #calendar-legend .leader-name { font-weight:700; color:#650d2b; }
 @media(max-width:760px){#availability-dialog .availability-dialog-top{padding:12px 14px 8px}#availability-dialog .availability-scroll{margin:0 8px 8px 14px}}
 
-/* 미션: 기존 2열 카드 스타일 유지, 실제 폼 버튼 정리 */
+
 #mission-list-page .mission-actions form { display:inline-flex; margin:0; }
 #mission-list-page .mission-actions { align-items:center; }
 #mission-list-page .mission-assign-form { gap:4px; align-items:center; }
 #mission-list-page .mission-assign-form select { max-width:125px; padding:5px; border:1px solid #ded6d2; border-radius:5px; background:white; }
 #mission-list-page .mission-row .mission-icon { margin-top:2px; }
 
-/* 같은 요일 일정·가능 시간은 요일 표시 1회 + 가로 흐름으로 정리 */
 #availability-list .availability-day-row,
 #team-schedule-list .schedule-day-row {
     display:flex;align-items:flex-start;gap:12px;

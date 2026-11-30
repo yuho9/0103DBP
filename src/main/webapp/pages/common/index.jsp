@@ -12,14 +12,12 @@
 <link rel="stylesheet"
 	href="${pageContext.request.contextPath}/css/workspace.css">
 <style>
-/* 로그인 전 소개 영역과 로그인 후 프로젝트 영역: 좌우 여백을 둔 동일한 최대 폭 */
 .home:not(.home--with-project) {
 	width: calc(100% - 48px);
 	max-width: 1120px;
 	margin: 32px auto 48px;
 	padding: 0;
 }
-/* 추천 영역은 팀원이 맡은 기존 너비를 유지 */
 .home:not(.home--with-project)>section:not(.hero) {
 	width: 100%;
 	max-width: 1072px;
@@ -32,7 +30,6 @@
 		margin: 18px auto 28px;
 	}
 }
-/* 기존 프로젝트 컬러: 버건디 #570C28, 크림 #F7F5F2, 웜그레이 */
 .home.home--with-project {
 	width: calc(100% - 48px);
 	max-width: 1120px;
@@ -54,7 +51,6 @@
 	box-shadow: 0 12px 38px rgba(70, 38, 43, .055);
 	overflow: hidden;
 }
-/* 프로젝트명과 이동 버튼을 한 행에 배치하고 여백을 축소 */
 .home--with-project .home-project-heading {
 	margin-bottom: 16px;
 }
