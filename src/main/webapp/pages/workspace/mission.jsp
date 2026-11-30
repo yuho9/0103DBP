@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/common.css">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace.css?v=12">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/workspace-enhancements.css?v=13">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mission-actions-fix.css?v=1">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/css/mission-actions.css?v=1">
 </head><body>
 <%@ include file="/pages/common/header.jsp" %>
 <div class="workspace"><%@ include file="/pages/workspace/workspace-sidebar.jsp" %>
