@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campusmatching.model.mapper.MemberMapper">
+
+    <resultMap id="memberMap" type="com.campusmatching.model.domain.MemberSummary">
+        <id     property="userId"               column="user_id"/>
+        <result property="userName"             column="user_name"/>
+        <result property="nickname"             column="nickname"/>
+        <result property="desiredPosition"      column="desired_position"/>
+        <result property="desiredProject"       column="desired_project"/>
+        <result property="portfolioId"          column="portfolio_id"/>
+        <result property="portfolioTitle"       column="portfolio_title"/>
+        <result property="portfolioDescription" column="portfolio_description"/>
+    </resultMap>
+
+    <select id="search" resultMap="memberMap">
+        <bind name="tagCount" value="tags == null ? 0 : tags.size()"/>
+        SELECT u.user_id, u.user_name,
+               p.nickname, p.desired_position, p.desired_project,
+               v.portfolio_id, v.title AS portfolio_title, v.description AS portfolio_description
+        FROM user_info u
+        LEFT JOIN profile p ON u.user_id = p.user_id
+        LEFT JOIN v_public_main_portfolio v ON u.user_id = v.user_id
+        <where>
+            <if test="kw != null">
+                AND (p.nickname LIKE '%' || #{kw} || '%'
+                  OR p.desired_position LIKE '%' || #{kw} || '%'
+                  OR p.desired_project LIKE '%' || #{kw} || '%'
+                  OR EXISTS (SELECT 1 FROM profile_skill ks
+                            WHERE ks.user_id = p.user_id
+                               AND UPPER(ks.skill_name) LIKE '%' || UPPER(#{kw}) || '%'))
+            </if>
+            <if test="position != null">
+                AND p.desired_position LIKE '%' || #{position} || '%'
+            </if>
+            <if test="project != null">
+                AND p.desired_project LIKE '%' || #{project} || '%'
+            </if>
+            <if test="tagCount > 0">
+                AND (SELECT COUNT(DISTINCT UPPER(ps.skill_name)) FROM profile_skill ps
+                    WHERE ps.user_id = p.user_id
+                       AND UPPER(ps.skill_name) IN
+                       <foreach collection="tags" item="tag" open="(" separator="," close=")">#{tag}</foreach>
+                    ) = #{tagCount}
+            </if>
+            <if test="scrappedBy != null">
+                AND EXISTS (SELECT 1 FROM member_scrap s
+                            WHERE s.target_user_id = u.user_id AND s.user_id = #{scrappedBy})
+            </if>
+        </where>
+        ORDER BY u.user_id DESC
+    </select>
+
+</mapper>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.campusmatching.model.mapper.MyPageCountsMapper">
+
+    <select id="countCreatedProjects" parameterType="long" resultType="long">
+        SELECT COUNT(*) FROM PROJECT WHERE OWNER_ID = #{userId}
+    </select>
+
+    <select id="countParticipatingProjects" parameterType="long" resultType="long">
+        SELECT COUNT(DISTINCT PM.PROJECT_ID)
+        FROM PROJECT_MEMBER PM
+        JOIN PROJECT P ON P.PROJECT_ID = PM.PROJECT_ID
+        WHERE PM.USER_ID = #{userId}
+          AND PM.STATUS = 'A'
+          AND P.STATUS != 'C'
+    </select>
+
+    <select id="countCompletedProjects" parameterType="long" resultType="long">
+        SELECT COUNT(DISTINCT P.PROJECT_ID)
+        FROM PROJECT P
+        LEFT JOIN PROJECT_MEMBER PM ON PM.PROJECT_ID = P.PROJECT_ID AND PM.USER_ID = #{userId}
+        WHERE P.STATUS = 'C'
+          AND (P.OWNER_ID = #{userId} OR PM.USER_ID IS NOT NULL)
+    </select>
+
+    <select id="countApplicants" parameterType="long" resultType="long">
+        SELECT COUNT(*)
+        FROM APPLICATION A
+        JOIN PROJECT P ON P.PROJECT_ID = A.PROJECT_ID
+        WHERE P.OWNER_ID = #{userId}
+    </select>
+
+    <select id="countSentProposals" parameterType="long" resultType="long">
+        SELECT COUNT(*)
+        FROM PROPOSAL PR
+        JOIN PROJECT P ON PR.PROJECT_ID = P.PROJECT_ID
+        WHERE P.OWNER_ID = #{userId}
+    </select>
+
+    <select id="countAppliedProjects" parameterType="long" resultType="long">
+        SELECT COUNT(*) FROM APPLICATION WHERE APPLICANT_ID = #{userId}
+    </select>
+
+    <select id="countReceivedProposals" parameterType="long" resultType="long">
+        SELECT COUNT(*) FROM PROPOSAL WHERE RECEIVER_ID = #{userId}
+    </select>
+
+</mapper>

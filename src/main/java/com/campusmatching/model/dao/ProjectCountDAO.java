@@ -27,15 +27,15 @@ public class ProjectCountDAO {
         String sql = """
                 SELECT COUNT(*)
                 FROM PROJECT P
-                WHERE P.STATUS = 'IN_PROGRESS'
-                  AND P.OWNER_ID <> ?
-                  AND EXISTS (
+                WHERE P.STATUS = 'I'
+                  AND (P.OWNER_ID = ?
+                  OR EXISTS (
                       SELECT 1
                       FROM PROJECT_MEMBER PM
                       WHERE PM.PROJECT_ID = P.PROJECT_ID
                         AND PM.USER_ID = ?
-                        AND PM.STATUS = 'ACTIVE'
-                  )
+                        AND PM.STATUS = 'A'
+                  ))
                 """;
 
         return count(sql, userId, userId);
@@ -45,7 +45,7 @@ public class ProjectCountDAO {
         String sql = """
                 SELECT COUNT(*)
                 FROM PROJECT P
-                WHERE P.STATUS IN ('COMPLETED', 'FAILED')
+                WHERE P.STATUS IN ('C', 'F')
                   AND (
                       P.OWNER_ID = ?
                       OR EXISTS (
@@ -53,7 +53,7 @@ public class ProjectCountDAO {
                           FROM PROJECT_MEMBER PM
                           WHERE PM.PROJECT_ID = P.PROJECT_ID
                             AND PM.USER_ID = ?
-                            AND PM.STATUS = 'ACTIVE'
+                            AND PM.STATUS = 'A'
                       )
                   )
                 """;

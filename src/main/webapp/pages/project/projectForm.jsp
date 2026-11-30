@@ -1,7 +1,7 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8"%>
 
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%@ taglib prefix="fn" uri="jakarta.tags.functions" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions"%>
 <c:set var="isEdit" value="${not empty projectFormData.projectId}" />
 
 <!DOCTYPE html>
@@ -14,25 +14,47 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>프로젝트 ${isEdit ? '수정' : '등록'} | 팀플 매칭
-
-</title>
+<title>프로젝트 ${isEdit ? '수정' : '등록'} | 팀플 매칭</title>
 
 <link rel="stylesheet"
-
 	href="${pageContext.request.contextPath}/css/common.css">
 
 <link rel="stylesheet"
-
 	href="${pageContext.request.contextPath}/css/projectForm.css?v=2">
 
 <style>
-.project-form-card .recruit-category-grid, .project-form-card .project-form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
-.project-form-card .project-field { min-width:0; }
-.project-form-card .recruit-category-section { display:flex; flex-direction:column; gap:12px; }
-.project-form-card .recruit-category-grid .project-field select { width:100%; }
-.project-form-card .category-sub-field[hidden] { display:none; }
-@media(max-width:640px) { .project-form-card .recruit-category-grid, .project-form-card .project-form-grid { grid-template-columns:1fr; gap:16px; } }
+.project-form-card .recruit-category-grid, .project-form-card .project-form-grid
+	{
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 20px;
+}
+
+.project-form-card .project-field {
+	min-width: 0;
+}
+
+.project-form-card .recruit-category-section {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.project-form-card .recruit-category-grid .project-field select {
+	width: 100%;
+}
+
+.project-form-card .category-sub-field[hidden] {
+	display: none;
+}
+
+@media ( max-width :640px) {
+	.project-form-card .recruit-category-grid, .project-form-card .project-form-grid
+		{
+		grid-template-columns: 1fr;
+		gap: 16px;
+	}
+}
 </style>
 </head>
 
@@ -50,108 +72,128 @@
 
 				</span>
 
-				<h1>
-
-					${isEdit ? '프로젝트 정보 수정' : '프로젝트 생성'}
-
-				</h1>
+				<h1>${isEdit ? '프로젝트 정보 수정' : '프로젝트 생성'}</h1>
 
 				<p>프로젝트를 만들고 팀원 모집과 진행을 관리하세요.</p>
 
 			</div>
 
-			<form id="projectForm" class="project-form-card" method="post" action="${pageContext.request.contextPath}${isEdit ? '/projects/edit?id=' : '/projects/new'}${isEdit ? projectFormData.projectId : ''}">
-    <div class="project-field">
-        <label for="title">프로젝트 이름</label>
-        <input type="text" id="title" name="title" placeholder="프로젝트 이름을 입력하세요" maxlength="100" value="${fn:escapeXml(projectFormData.title)}" required>
-    </div>
+			<form id="projectForm" class="project-form-card" method="post"
+				action="${pageContext.request.contextPath}${isEdit ? '/projects/edit?id=' : '/projects/new'}${isEdit ? projectFormData.projectId : ''}">
+				<div class="project-field">
+					<label for="title">프로젝트 이름</label> <input type="text" id="title"
+						name="title" placeholder="프로젝트 이름을 입력하세요" maxlength="100"
+						value="${fn:escapeXml(projectFormData.title)}" required>
+				</div>
 
-    <div class="project-field recruit-category-section">
-        <label>모집 구분</label>
-        <div class="recruit-category-grid">
-            <div class="project-field">
-                <label for="categoryMain">상위 카테고리</label>
-                <select id="categoryMain" name="categoryMain" required>
-                    <option value="">상위 카테고리 선택</option>
-                    <option value="스터디" ${projectFormData.categoryMain eq '스터디' ? 'selected' : ''}>스터디</option>
-                    <option value="학교 팀플" ${projectFormData.categoryMain eq '학교 팀플' ? 'selected' : ''}>학교 팀플</option>
-                    <option value="프로젝트" ${projectFormData.categoryMain eq '프로젝트' ? 'selected' : ''}>프로젝트</option>
-                </select>
-            </div>
-            <div class="project-field category-sub-field">
-                <label for="categorySub">하위 카테고리</label>
-                <select id="categorySub" name="categorySub" required disabled>
-                    <option value="">상위 카테고리를 먼저 선택하세요</option>
-                </select>
-            </div>
-        </div>
-        <input type="hidden" id="categoryDisplay" name="categoryDisplay" value="">
-<input type="hidden" id="savedCategorySub" value="${fn:escapeXml(projectFormData.categorySub)}">
-    </div>
+				<div class="project-field recruit-category-section">
+					<label>모집 구분</label>
+					<div class="recruit-category-grid">
+						<div class="project-field">
+							<label for="categoryMain">상위 카테고리</label> <select
+								id="categoryMain" name="categoryMain" required>
+								<option value="">상위 카테고리 선택</option>
+								<option value="스터디"
+									${projectFormData.categoryMain eq '스터디' ? 'selected' : ''}>스터디</option>
+								<option value="학교 팀플"
+									${projectFormData.categoryMain eq '학교 팀플' ? 'selected' : ''}>학교
+									팀플</option>
+								<option value="프로젝트"
+									${projectFormData.categoryMain eq '프로젝트' ? 'selected' : ''}>프로젝트</option>
+							</select>
+						</div>
+						<div class="project-field category-sub-field">
+							<label for="categorySub">하위 카테고리</label> <select id="categorySub"
+								name="categorySub" required disabled>
+								<option value="">상위 카테고리를 먼저 선택하세요</option>
+							</select>
+						</div>
+					</div>
+					<input type="hidden" id="categoryDisplay" name="categoryDisplay"
+						value=""> <input type="hidden" id="savedCategorySub"
+						value="${fn:escapeXml(projectFormData.categorySub)}">
+				</div>
 
-    <div class="project-form-grid">
-        <div class="project-field">
-            <label for="meetingType">진행 방식</label>
-            <select id="meetingType" name="meetingType" required>
-                <option value="">진행 방식을 선택하세요</option>
-                <option value="ONLINE" ${projectFormData.meetingType eq 'ONLINE' ? 'selected' : ''}>온라인</option>
-                <option value="OFFLINE" ${projectFormData.meetingType eq 'OFFLINE' ? 'selected' : ''}>오프라인</option>
-                <option value="HYBRID" ${projectFormData.meetingType eq 'HYBRID' ? 'selected' : ''}>온·오프 혼합</option>
-            </select>
-        </div>
-        <div class="project-field">
-            <label for="capacity">전체 정원 (팀장 포함)</label>
-            <input type="number" id="capacity" name="capacity" min="2" max="100" placeholder="예: 4" value="${projectFormData.capacity}" required>
-        </div>
-        <div class="project-field">
-            <label for="recruitStartDate">모집 시작일</label>
-            <input type="date" id="recruitStartDate" name="recruitStartDate" value="${projectFormData.recruitStartDate}" required>
-        </div>
-        <div class="project-field">
-            <label for="recruitEndDate">모집 마감일</label>
-            <input type="date" id="recruitEndDate" name="recruitEndDate" value="${projectFormData.recruitEndDate}" required>
-        </div>
-        <div class="project-field">
-            <label for="projectStartDate">프로젝트 시작일</label>
-            <input type="date" id="projectStartDate" name="projectStartDate" value="${projectFormData.projectStartDate}" required>
-        </div>
-        <div class="project-field">
-            <label for="projectEndDate">프로젝트 종료일</label>
-            <input type="date" id="projectEndDate" name="projectEndDate" value="${projectFormData.projectEndDate}" required>
-        </div>
-    </div>
+				<div class="project-form-grid">
+					<div class="project-field">
+						<label for="meetingType">진행 방식</label> <select id="meetingType"
+							name="meetingType" required>
+							<option value="">진행 방식을 선택하세요</option>
+							<option value="ONLINE"
+								${projectFormData.meetingType eq 'ONLINE' ? 'selected' : ''}>온라인</option>
+							<option value="OFFLINE"
+								${projectFormData.meetingType eq 'OFFLINE' ? 'selected' : ''}>오프라인</option>
+							<option value="HYBRID"
+								${projectFormData.meetingType eq 'HYBRID' ? 'selected' : ''}>온·오프
+								혼합</option>
+						</select>
+					</div>
+					<div class="project-field">
+						<label for="capacity">전체 정원 (팀장 포함)</label> <input type="number"
+							id="capacity" name="capacity" min="2" max="100"
+							placeholder="예: 4" value="${projectFormData.capacity}" required>
+					</div>
+					<div class="project-field">
+						<label for="recruitStartDate">모집 시작일</label> <input type="date"
+							id="recruitStartDate" name="recruitStartDate"
+							value="${projectFormData.recruitStartDate}" required>
+					</div>
+					<div class="project-field">
+						<label for="recruitEndDate">모집 마감일</label> <input type="date"
+							id="recruitEndDate" name="recruitEndDate"
+							value="${projectFormData.recruitEndDate}" required>
+					</div>
+					<div class="project-field">
+						<label for="projectStartDate">프로젝트 시작일</label> <input type="date"
+							id="projectStartDate" name="projectStartDate"
+							value="${projectFormData.projectStartDate}" required>
+					</div>
+					<div class="project-field">
+						<label for="projectEndDate">프로젝트 종료일</label> <input type="date"
+							id="projectEndDate" name="projectEndDate"
+							value="${projectFormData.projectEndDate}" required>
+					</div>
+				</div>
 
-    <div class="project-field">
-        <label for="description">소개</label>
-        <textarea id="description" name="description" rows="6" maxlength="5000" placeholder="프로젝트 목표, 주요 기능, 진행 방식, 회의 일정 등을 소개해주세요." required><c:out value="${projectFormData.description}" /></textarea>
-    </div>
+				<div class="project-field">
+					<label for="description">소개</label>
+					<textarea id="description" name="description" rows="6"
+						maxlength="5000"
+						placeholder="프로젝트 목표, 주요 기능, 진행 방식, 회의 일정 등을 소개해주세요." required><c:out
+							value="${projectFormData.description}" /></textarea>
+				</div>
 
-<div class="project-field">
-    <label for="positionSelect">모집 포지션</label>
-    <div id="selectedPositions" class="selected-skills" aria-live="polite"></div>
-    <div class="skill-input-row">
-        <select id="positionSelect">
-            <option value="">모집 포지션을 선택하세요</option>
-            <option value="프론트엔드">프론트엔드</option>
-            <option value="백엔드">백엔드</option>
-            <option value="풀스택">풀스택</option>
-            <option value="UI/UX 디자인">UI/UX 디자인</option>
-            <option value="기획">기획</option>
-            <option value="데이터 분석">데이터 분석</option>
-            <option value="AI/머신러닝">AI/머신러닝</option>
-            <option value="게임 개발">게임 개발</option>
-            <option value="기타">기타</option>
-        </select>
-        <button type="button" class="skill-add-btn" id="addPosition">추가</button>
-    </div>
-    <p class="project-field-help">모집 포지션도 프로젝트 상세 화면의 해시태그로 표시됩니다.</p>
-    <div id="positionsHiddenInputs"></div>
-    <div id="initialPositions" hidden><c:forEach var="item" items="${projectFormData.positions}"><span><c:out value="${item}" /></span></c:forEach></div>
-</div>
+				<div class="project-field">
+					<label for="positionSelect">모집 포지션</label>
+					<div id="selectedPositions" class="selected-skills"
+						aria-live="polite"></div>
+					<div class="skill-input-row">
+						<select id="positionSelect">
+							<option value="">모집 포지션을 선택하세요</option>
+							<option value="프론트엔드">프론트엔드</option>
+							<option value="백엔드">백엔드</option>
+							<option value="풀스택">풀스택</option>
+							<option value="UI/UX 디자인">UI/UX 디자인</option>
+							<option value="기획">기획</option>
+							<option value="데이터 분석">데이터 분석</option>
+							<option value="AI/머신러닝">AI/머신러닝</option>
+							<option value="게임 개발">게임 개발</option>
+							<option value="기타">기타</option>
+						</select>
+						<button type="button" class="skill-add-btn" id="addPosition">추가</button>
+					</div>
+					<p class="project-field-help">모집 포지션도 프로젝트 상세 화면의 해시태그로 표시됩니다.</p>
+					<div id="positionsHiddenInputs"></div>
+					<div id="initialPositions" hidden>
+						<c:forEach var="item" items="${projectFormData.positions}">
+							<span><c:out value="${item}" /></span>
+						</c:forEach>
+					</div>
+				</div>
 
 
-<div class="project-field">
-<label for="skillSelect">기술 스택</label>
+				<div class="project-field">
+					<label for="skillSelect">기술 스택</label>
 
 					<div id="selectedSkills" class="selected-skills">
 
@@ -240,11 +282,9 @@
 					<div class="skill-input-row">
 
 						<input type="text" id="customSkill" placeholder="목록에 없는 기술 직접 입력"
-
 							maxlength="40">
 
 						<button type="button" class="skill-add-btn secondary"
-
 							id="addCustomSkill">추가</button>
 
 					</div>
@@ -254,35 +294,39 @@
 						있어요.</p>
 
 					<div id="skillsHiddenInputs"></div>
-<div id="initialSkills" hidden><c:forEach var="item" items="${projectFormData.skills}"><span><c:out value="${item}" /></span></c:forEach></div>
-<div id="allTagInputs"></div>
+					<div id="initialSkills" hidden>
+						<c:forEach var="item" items="${projectFormData.skills}">
+							<span><c:out value="${item}" /></span>
+						</c:forEach>
+					</div>
+					<div id="allTagInputs"></div>
 
 				</div>
 
-				
-<c:if test="${not empty formError}"><p role="alert" style="color:#A33A49"><c:out value="${formError}" /></p></c:if>
-<div class="project-form-buttons">
 
-					<button type="submit" class="project-submit-btn">
+				<c:if test="${not empty formError}">
+					<p role="alert" style="color: #A33A49">
+						<c:out value="${formError}" />
+					</p>
+				</c:if>
+				<div class="project-form-buttons">
 
-						${isEdit ? '수정 완료' : '프로젝트 등록'}
+					<button type="submit" class="project-submit-btn">${isEdit ? '수정 완료' : '프로젝트 등록'}
 
 					</button>
 
 					<a id="cancelLink"
-
-						href="<%=request.getContextPath()%>/mypage"
-
-						class="project-cancel-btn"> 취소 </a>
+						href="${pageContext.request.contextPath}${isEdit ? '/projects/detail?projectId=' : '/projects'}${isEdit ? projectFormData.projectId : ''}"
+						class="project-cancel-btn">취소</a>
 
 				</div>
 
 			</form>
 
-        </div>
-    </main>
-    <jsp:include page="../common/footer.jsp" />
-<script>
+		</div>
+	</main>
+	<jsp:include page="../common/footer.jsp" />
+	<script>
 document.addEventListener("DOMContentLoaded", function() {
     const form = document.getElementById("projectForm");
     const categoryMap = {

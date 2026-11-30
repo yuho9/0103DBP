@@ -27,11 +27,22 @@ public class RequestMapping {
         mapping.put("/profile/image", new ProfileImageViewController());
         mapping.put("/projects/new", new ProjectFormController());
         mapping.put("/projects/edit", new ProjectFormController());
+        mapping.put("/projects", new ProjectListController());
+        mapping.put("/projects/detail", new ProjectDetailController());
+        mapping.put("/projects/scrap", new ProjectScrapController());
+        mapping.put("/my-projects", new MyProjectsController());
+        mapping.put("/matching/leader", new MatchingPageController("leader"));
+        mapping.put("/matching/member", new MatchingPageController("member"));
+        mapping.put("/members", new MemberListController());
+        mapping.put("/members/scrap", new MemberScrapController());
         mapping.put("/", new HomeController());
         mapping.put("/myproject/dashboard", new DashboardController());
         mapping.put("/myproject/todos", new TodoController());
+        mapping.put("/myproject/mission", new MissionController());
+        mapping.put("/myproject/mission-workflow", new MissionWorkflowController());
         mapping.put("/myproject/schedule", new ScheduleController());
-        mapping.put("/myproject/missions", new MissionController());
+        mapping.put("/projects/apply", new ProjectApplyController());
+        mapping.put("/matching/propose", new TeamProposalController());
     }
 
     public Controller findController(String uri) {
