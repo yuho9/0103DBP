@@ -368,9 +368,9 @@
 				</h1>
 				<p>함께할 사람을 찾고, 나만의 경험을 쌓아보세요.</p>
 				<a class="btn light"
-					href="${pageContext.request.contextPath}/pages/project/project-list.jsp">프로젝트
+					href="${pageContext.request.contextPath}/projects">프로젝트
 					둘러보기 ↗</a> <a class="btn outline"
-					href="${pageContext.request.contextPath}/pages/portfolio/member-list.jsp">팀원
+					href="${pageContext.request.contextPath}/members">팀원
 					둘러보기</a>
 			</div>
 			<div class="hero-art" aria-hidden="true">✓</div>

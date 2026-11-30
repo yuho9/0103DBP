@@ -6,7 +6,6 @@ import java.util.List;
 
 public class Profile {
 
-    private Long profileId;
     private Long userId;
     private String nickname;
     private String major;
@@ -18,14 +17,6 @@ public class Profile {
     private List<String> skills = new ArrayList<>();
 
     public Profile() {
-    }
-
-    public Long getProfileId() {
-        return profileId;
-    }
-
-    public void setProfileId(Long profileId) {
-        this.profileId = profileId;
     }
 
     public Long getUserId() {

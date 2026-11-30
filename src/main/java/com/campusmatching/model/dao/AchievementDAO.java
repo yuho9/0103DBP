@@ -17,7 +17,7 @@ public class AchievementDAO {
         String sql = """
                 SELECT COUNT(*)
                 FROM PROJECT P
-                WHERE P.STATUS = 'COMPLETED'
+                WHERE P.STATUS = 'C'
                   AND (
                       P.OWNER_ID = ?
                       OR EXISTS (
@@ -25,7 +25,7 @@ public class AchievementDAO {
                           FROM PROJECT_MEMBER PM
                           WHERE PM.PROJECT_ID = P.PROJECT_ID
                             AND PM.USER_ID = ?
-                            AND PM.STATUS = 'ACTIVE'
+                            AND PM.STATUS = 'A'
                       )
                   )
                 """;
@@ -52,9 +52,9 @@ public class AchievementDAO {
                 JOIN MISSION M
                   ON MA.MISSION_ID = M.MISSION_ID
                 WHERE PM.USER_ID = ?
-                  AND PM.STATUS = 'ACTIVE'
-                  AND MA.STATUS = 'DONE'
-                  AND M.STATUS = 'COMPLETED'
+                  AND PM.STATUS = 'A'
+                  AND MA.STATUS = 'D'
+                  AND M.STATUS = 'C'
                 """;
 
         try (Connection conn = connectionManager.getConnection();
