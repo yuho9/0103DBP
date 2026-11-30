@@ -206,7 +206,9 @@
         <% int no = 0; for (ProjectCard c : cards) { no++;
                Project p = c.getProject();
                boolean recruiting = (p.getStatus() == null || p.getStatus() == ProjectStatus.RECRUITING);
-               String statusText = recruiting ? "모집 중" : (p.getStatus() == ProjectStatus.IN_PROGRESS ? "진행 중" : "모집 마감");
+               boolean notStarted = p.getRecruitmentStart() != null && p.getRecruitmentStart().isAfter(LocalDate.now());
+               String statusText = recruiting ? (notStarted ? "모집 예정" : "모집 중") : (p.getStatus() == ProjectStatus.IN_PROGRESS ? "진행 중" : "모집 마감");
+               String pillClass = !recruiting ? "pill-closed" : (notStarted ? "pill-soon" : "pill-open");
                String catName = (c.getCategory() == null) ? "PROJECT" : c.getCategory().getName();
         %>
         <article class="card">
@@ -215,8 +217,8 @@
                 <span class="num"><%= String.format("%02d", no) %> ↗</span>
             </div>
             <div class="card-top">
-                <span class="pill"><%= statusText %></span>
-                <form method="post" action="<%= ctx %>/projects/scrap">
+				<span class="pill <%= pillClass %>"><%= statusText %></span>                
+				<form method="post" action="<%= ctx %>/projects/scrap">
                     <input type="hidden" name="projectId" value="<%= p.getProjectId() %>">
                     <% if (c.isScrapped()) { %>
                     <button type="submit" class="scrap on" aria-label="스크랩 해제" title="스크랩 해제"><img class="bm" src="<%= ICON_STAR %>" alt="" width="18" height="18"></button>
