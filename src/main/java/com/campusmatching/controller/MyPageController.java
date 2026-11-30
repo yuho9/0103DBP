@@ -88,6 +88,9 @@ public class MyPageController implements Controller {
 
         request.setAttribute("portfolios", portfolios);
 
+        // 프로젝트 상태를 먼저 갱신한 뒤 업적과 프로젝트 개수를 조회한다.
+        myProjectsDAO.refreshExpiredProjects(userId);
+
         request.setAttribute(
                 "projectSuccessCount",
                 achievementManager.getProjectSuccessCount(userId)
@@ -103,7 +106,6 @@ public class MyPageController implements Controller {
                 achievementManager.getScrapReceivedCount(userId)
         );
 
-        myProjectsDAO.refreshExpiredProjects(userId);
         Map<String, Integer> projectCounts = new HashMap<>();
 
         projectCounts.put(
