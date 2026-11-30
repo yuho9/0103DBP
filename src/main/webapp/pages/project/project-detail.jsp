@@ -74,6 +74,12 @@ boolean recruiting = (st == null || st == ProjectStatus.RECRUITING);
 boolean full = activeMemberCount >= project.getMaxMembers();
 boolean expired = project.getRecruitmentEnd() != null && project.getRecruitmentEnd().isBefore(LocalDate.now());
 
+boolean notStarted = recruiting && project.getRecruitmentStart() != null
+&& project.getRecruitmentStart().isAfter(LocalDate.now());
+if (notStarted)
+statusText = "모집 예정";
+
+String pillClass = !recruiting ? "pill-closed" : (notStarted ? "pill-soon" : "pill-open");
 String closedText = "모집이 마감되었어요";
 if (st == ProjectStatus.IN_PROGRESS)
 	closedText = "이미 진행 중인 프로젝트예요";
@@ -81,6 +87,9 @@ else if (st == ProjectStatus.COMPLETED || st == ProjectStatus.FAILED)
 	closedText = "종료된 프로젝트예요";
 else if (full)
 	closedText = "모집 인원이 가득 찼어요";
+
+if (notStarted)
+	closedText = "모집 시작 전이에요";
 Object loginUid = session.getAttribute("userId"); // TODO: 팀의 로그인 세션 이름에 맞추기
 boolean isOwner = loginUid != null && project.getOwner() != null
 		&& String.valueOf(project.getOwner().getUserId()).equals(String.valueOf(loginUid));
@@ -223,7 +232,7 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 
 			<aside class="side">
 				<div class="side-card">
-					<span class="pill"><%=statusText%></span>
+					<span class="pill <%=pillClass%>"><%=statusText%></span>
 					<h2>함께할 팀원을 찾아요</h2>
 
 					<div class="meta">
@@ -247,7 +256,7 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 						%>
 						<span class="btn btn-primary disabled">이미 지원했어요</span>
 						<%
-						} else if (recruiting && !full && !expired) {
+						} else if (recruiting && !full && !expired && !notStarted) {
 						%>
 						<a class="btn btn-primary"
 							href="<%=ctx%>/projects/apply?projectId=<%=project.getProjectId()%>">

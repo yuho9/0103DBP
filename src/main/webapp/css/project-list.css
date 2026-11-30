@@ -186,3 +186,6 @@ details[open] > summary > .chev { transform: rotate(-135deg); margin-top: 4px; }
     -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; word-break: break-word;
 }
 
+.pill.pill-open   { background: #dbe8ff; color: #1d4ed8; }
+.pill.pill-soon   { background: #f3e4e9; color: #6b1e35; }
+.pill.pill-closed { background: #ececec; color: #666; }

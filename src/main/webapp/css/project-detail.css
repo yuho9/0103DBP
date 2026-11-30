@@ -96,3 +96,7 @@ h1 { font-size: 36px; font-weight: 900; letter-spacing: -1px; line-height: 1.3; 
 /* 오른쪽 카드: 스크랩 버튼을 다른 버튼과 같은 너비로 */
 .actions form { display: block; }
 .actions form .btn { width: 100%; }
+
+.pill.pill-open   { background: #dbe8ff; color: #1d4ed8; }
+.pill.pill-soon   { background: #f3e4e9; color: #6b1e35; }
+.pill.pill-closed { background: #ececec; color: #666; }
