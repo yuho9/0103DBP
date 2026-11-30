@@ -50,7 +50,6 @@
               <c:if test="${mission.assignedCount gt 0}"> · 배정 ${mission.doneCount}/${mission.assignedCount} 완료</c:if>
             </small>
           </div>
-          <%-- 권한/상태에 따라 실제 가능한 동작만 표시. 버튼은 아래 줄에 배치해 숨지 않도록 한다. --%>
           <div class="mission-actions team-mission-actions">
             <c:if test="${isProjectLeader and mission.editable}">
               <button class="btn secondary mission-action js-mission-edit" type="button"
@@ -113,7 +112,6 @@
       <c:if test="${empty personalTodos}"><p class="muted mission-empty">등록된 개인 미션이 없습니다.</p></c:if>
       <c:forEach var="todo" items="${personalTodos}">
         <article class="mission-row personal-mission-row">
-          <%-- 개인 미션 앞의 동그라미가 완료 / 다시 진행 버튼 역할을 한다. --%>
           <form method="post" action="${pageContext.request.contextPath}/myproject/todos" class="todo-toggle-form">
             <input type="hidden" name="projectId" value="${projectId}">
             <input type="hidden" name="todoId" value="${todo.todoId}">
