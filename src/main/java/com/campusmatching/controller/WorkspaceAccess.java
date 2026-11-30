@@ -1,6 +1,8 @@
 
 package com.campusmatching.controller;
 
+import java.io.IOException;
+
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -31,7 +33,6 @@ public final class WorkspaceAccess {
         return null;
     }
 
-    /** URL의 projectId 값을 안전하게 읽는다. */
     public static Long projectId(HttpServletRequest request, HttpServletResponse response) throws Exception {
         String raw = request.getParameter("projectId");
         try {
@@ -44,7 +45,6 @@ public final class WorkspaceAccess {
         return null;
     }
 
-    /** Keep compatibility with other workspace controllers. */
     public static boolean onlyGetOrPost(HttpServletRequest request, HttpServletResponse response) throws Exception {
         String method = request.getMethod();
         if ("GET".equalsIgnoreCase(method) || "POST".equalsIgnoreCase(method)) return true;

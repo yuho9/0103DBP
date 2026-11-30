@@ -24,3 +24,57 @@
     position: absolute;
     inset: 0;
 }
+
+/* 내 프로젝트 상태별 색상 */
+.matching-page #project-list .card-head .status.status-achieved {
+    background: #DCFCE7;
+    color: #15803D;
+    border-color: #86EFAC;
+}
+
+.matching-page #project-list .card-head .status.status-failed {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border-color: #FCA5A5;
+}
+
+.matching-page #project-list .card-head .status.status-recruiting {
+    background: #DBEAFE;
+    color: #1D4ED8;
+    border-color: #93C5FD;
+}
+/* 매칭관리 상태별 색상 */
+.matching-page .status.match-accepted {
+    background: #DCFCE7;
+    color: #15803D;
+    border: 1px solid #86EFAC;
+}
+
+.matching-page .status.match-rejected {
+    background: #FEE2E2;
+    color: #B91C1C;
+    border: 1px solid #FCA5A5;
+}
+
+.matching-page .status.match-pending {
+    background: #FEF3C7;
+    color: #92400E;
+}
+
+.matching-page .status.match-canceled {
+    background: #F3F4F6;
+    color: #6B7280;
+}
+
+/* 수락 및 거절 버튼 */
+.matching-page .card-actions button[name="decision"][value="ACCEPTED"] {
+    background: #15803D;
+    border-color: #15803D;
+    color: white;
+}
+
+.matching-page .card-actions button[name="decision"][value="REJECTED"] {
+    background: #FEE2E2;
+    border-color: #FCA5A5;
+    color: #B91C1C;
+}

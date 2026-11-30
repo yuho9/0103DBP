@@ -77,7 +77,7 @@
           <c:forEach var="item" items="${matchingList}">
             <article class="data-card matching-card">
               <div>
-                <div class="card-head"><span class="status"><c:out value="${item.statusLabel}" /></span>
+                <div class="card-head"><span class="status ${item.statusLabel eq '수락' ? 'match-accepted' : item.statusLabel eq '거절' ? 'match-rejected' : item.statusLabel eq '대기중' ? 'match-pending' : item.statusLabel eq '취소' ? 'match-canceled' : ''}"><c:out value="${item.statusLabel}" /></span>
                   <span class="small text-muted"><c:out value="${item.date}" /></span></div>
                 <h2><c:out value="${item.title}" /></h2>
                 <p class="card-meta">${activeTab eq 'applicants' ? '지원자' : activeTab eq 'sent' ? '제안 대상' : activeTab eq 'applied' ? '프로젝트 운영자' : '제안한 운영자'}: <c:out value="${item.userName}" /></p>

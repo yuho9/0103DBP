@@ -320,6 +320,23 @@ public class MyProjectsDAO {
               )
             """;
 
+        // 종료일이 지난 진행 중 프로젝트는 완료 상태로 변경한다.
+        // 로그인한 회원이 소유하거나 활동 중인 프로젝트만 처리한다.
+        String completeSql = """
+            UPDATE PROJECT P
+            SET STATUS = 'C'
+            WHERE P.STATUS = 'I'
+              AND TRUNC(P.END_DATE) < TRUNC(SYSDATE)
+              AND (P.OWNER_ID = ?
+                   OR EXISTS (
+                       SELECT 1
+                       FROM PROJECT_MEMBER PM
+                       WHERE PM.PROJECT_ID = P.PROJECT_ID
+                         AND PM.USER_ID = ?
+                         AND PM.STATUS = 'A'
+                   ))
+            """;
+
         try (Connection conn = connectionManager.getConnection()) {
 
             conn.setAutoCommit(false);
@@ -341,6 +358,13 @@ public class MyProjectsDAO {
                 try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
 
                     ps.setLong(1, userId);
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = conn.prepareStatement(completeSql)) {
+
+                    ps.setLong(1, userId);
+                    ps.setLong(2, userId);
                     ps.executeUpdate();
                 }
 
