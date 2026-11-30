@@ -13,7 +13,6 @@ import com.campusmatching.model.dao.WorkspaceAccessDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** /myproject/schedule: GET 팀 일정 조회, POST 등록/수정/삭제. */
 public class ScheduleController implements Controller {
     private final WorkspaceAccessDAO accessDAO = new WorkspaceAccessDAO();
     private final ScheduleDAO scheduleDAO = new ScheduleDAO();
@@ -70,7 +69,6 @@ public class ScheduleController implements Controller {
                     throw new IllegalArgumentException("시작 시각은 종료 시각보다 빨라야 합니다.");
                 }
                 if ("create".equals(action)) {
-                    // 프로젝트 ID, 작성자 ID를 브라우저 입력 그대로 신뢰하지 않는다.
                     Long memberId = accessDAO.findActiveMemberId(projectId, userId);
                     if (memberId == null) {
                         response.sendError(HttpServletResponse.SC_FORBIDDEN,
@@ -102,7 +100,6 @@ public class ScheduleController implements Controller {
         return "redirect:/myproject/schedule?projectId=" + projectId;
     }
 
-    /** ranges: 1,09:00,10:30;3,14:00,16:00 (월=1 ... 일=7). */
     private List<MemberAvailability> parseAvailability(String raw) {
         if (raw == null || raw.length() > 20000) throw new IllegalArgumentException("가능 시간 입력 오류");
         List<MemberAvailability> ranges = new ArrayList<>();
