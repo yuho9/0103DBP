@@ -10,7 +10,6 @@ import com.campusmatching.model.domain.DashboardStats;
 import com.campusmatching.model.domain.DashboardStats.MemberProgress;
 import com.campusmatching.model.domain.DashboardStats.UpcomingSchedule;
 
-/** MISSION, MISSION_ASSIGNMENT, SCHEDULE을 READ ONLY 집계. */
 public class DashboardStatsDAO {
     private static final DateTimeFormatter DATE_FORMAT =
             DateTimeFormatter.ofPattern("M월 d일 (E) HH:mm", Locale.KOREAN);
@@ -35,7 +34,6 @@ public class DashboardStatsDAO {
     }
 
     private List<MemberProgress> findMemberProgress(long projectId) throws SQLException {
-        // LEFT 상태의 팀원 제외. 배정된 미션의 DONE 비율(전체 MISSION 완료율과 별도).
         String sql = "SELECT pm.project_member_id, u.user_name, " +
                 "COUNT(ma.assignment_id) AS total_count, " +
                 "COUNT(CASE WHEN ma.status = 'D' THEN 1 END) AS done_count " +
