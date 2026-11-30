@@ -1,8 +1,57 @@
 document.querySelectorAll('.sidebar a').forEach(a => { if (new URL(a.href).pathname === location.pathname) a.classList.add('active'); });
 const form=document.getElementById('todo-form');
-if(form){const items=document.getElementById('todo-items');let seq=0;function add(text){const row=document.createElement('div');row.className='task';const check=document.createElement('input');check.type='checkbox';check.id='task-'+(++seq);const label=document.createElement('label');label.htmlFor=check.id;label.textContent=text;const edit=document.createElement('button');edit.textContent='수정';edit.type='button';edit.onclick=()=>{const v=prompt('할 일 수정',label.textContent);if(v&&v.trim())label.textContent=v.trim()};const del=document.createElement('button');del.textContent='삭제';del.type='button';del.onclick=()=>row.remove();row.append(check,label,edit,del);items.append(row)}add('프로젝트 상세 화면 정리');add('로그인 상태 화면 확인');form.addEventListener('submit',e=>{e.preventDefault();const input=document.getElementById('todo-text');if(input.value.trim())add(input.value.trim());input.value=''});}
+if(form){const items=document.getElementById('todo-items');
+         let seq=0;function add(text){const row=document.createElement('div');
+                                      row.className='task';
+                                      const check=document.createElement('input');
+                                      check.type='checkbox';
+                                      check.id='task-'+(++seq);
+                                      const label=document.createElement('label');
+                                      label.htmlFor=check.id;
+                                      label.textContent=text;
+                                      const edit=document.createElement('button');
+                                      edit.textContent='수정';
+                                      edit.type='button';
+                                      edit.onclick=()=>{const v=prompt('할 일 수정',label.textContent);
+                                                        if(v&&v.trim())label.textContent=v.trim()};
+                                      const del=document.createElement('button');
+                                      del.textContent='삭제';
+                                      del.type='button';
+                                      del.onclick=()=>row.remove();
+                                      row.append(check,label,edit,del);
+                                      items.append(row)}add('프로젝트 상세 화면 정리');
+         add('로그인 상태 화면 확인');
+         form.addEventListener('submit',e=>{e.preventDefault();
+                                            const input=document.getElementById('todo-text');
+                                            if(input.value.trim())add(input.value.trim());input.value=''});}
 
-const board=document.getElementById('mission-board');if(board){const stages=['진행 중','승인 대기','승인 완료'];function refresh(){const cols=board.querySelectorAll('section');let total=0;cols.forEach(col=>{const n=col.querySelectorAll('.mission').length;col.querySelector('h3 span').textContent=n;total+=n});const done=cols[2].querySelectorAll('.mission').length;document.getElementById('mission-progress').textContent='진행률 '+(total?Math.round(done/total*100):0)+'% · 승인 완료 '+done+' / 전체 '+total}board.addEventListener('click',e=>{if(!e.target.classList.contains('move'))return;const card=e.target.closest('.mission');const next=Number(card.parentElement.dataset.stage)+1;board.querySelector('[data-stage="'+next+'"]').append(card);card.querySelector('.tag').textContent=stages[next];if(next===2)e.target.remove();else e.target.textContent='팀장 승인';refresh()});document.getElementById('new-mission').onclick=()=>{const name=prompt('미션 이름');if(!name||!name.trim())return;const card=document.createElement('article');card.className='panel mission';const tag=document.createElement('span');tag.className='tag';tag.textContent=stages[0];const title=document.createElement('h3');title.textContent=name.trim();const button=document.createElement('button');button.className='btn move';button.textContent='내 작업 완료';card.append(tag,title,button);board.querySelector('[data-stage="0"]').append(card);refresh()}}
+const board=document.getElementById('mission-board');
+if(board){const stages=['진행 중','승인 대기','승인 완료'];
+          function refresh(){const cols=board.querySelectorAll('section');
+                             let total=0;
+                             cols.forEach(col=>{const n=col.querySelectorAll('.mission').length;
+                                                col.querySelector('h3 span').textContent=n;total+=n});
+                             const done=cols[2].querySelectorAll('.mission').length;
+                             document.getElementById('mission-progress').textContent='진행률 '+(total?Math.round(done/total*100):0)+'% · 승인 완료 '+done+' / 전체 '+total}board.addEventListener('click',e=>{if(!e.target.classList.contains('move'))return;const card=e.target.closest('.mission');
+                                                                                                                                                                                                     const next=Number(card.parentElement.dataset.stage)+1;
+                                                                                                                                                                                                     board.querySelector('[data-stage="'+next+'"]').append(card);
+                                                                                                                                                                                                     card.querySelector('.tag').textContent=stages[next];
+                                                                                                                                                                                                     if(next===2)e.target.remove();
+                                                                                                                                                                                                     else e.target.textContent='팀장 승인';
+                                                                                                                                                                                                     refresh()});
+          document.getElementById('new-mission').onclick=()=>{const name=prompt('미션 이름');
+                                                              if(!name||!name.trim())return;
+                                                              const card=document.createElement('article');card.className='panel mission';
+                                                              const tag=document.createElement('span');tag.className='tag';
+                                                              tag.textContent=stages[0];
+                                                              const title=document.createElement('h3');
+                                                              title.textContent=name.trim();
+                                                              const button=document.createElement('button');
+                                                              button.className='btn move';
+                                                              button.textContent='내 작업 완료';
+                                                              card.append(tag,title,button);
+                                                              board.querySelector('[data-stage="0"]').append(card);
+                                                              refresh()}}
 
 const calendar = document.getElementById('weekly-calendar');
 if (calendar) {
@@ -46,7 +95,6 @@ if (calendar) {
     const key = (d,t) => `${d}-${t}`;
     const current = () => {
         const k=dateKey(week);
-        // 일정은 항상 서버 GET 결과로 구성한다. localStorage의 예전 임시 일정은 사용하지 않는다.
         const events = dbEvents.filter(e => {
             const day = e.startAt.slice(0,10);
             return day >= k && day <= dateKey(addDays(week,6));
@@ -60,13 +108,24 @@ if (calendar) {
     const available = (i,d,t) => (memberSlots.get(memberIds[i]) || new Set()).has(key(d,t));
     const heading = () => `${dateKey(week)} ~ ${dateKey(addDays(week,6))}`;
     const legend=document.getElementById('calendar-legend');
-    people.concat(['공통 가능','팀 일정']).forEach((name,i)=>{const span=document.createElement('span');span.className='legend-item';const dot=document.createElement('i');dot.style.background=i<people.length?colors[i%colors.length]:(i===people.length?'#a5c69b':'#650d2b');span.append(dot);if(i<members.length&&members[i].leader){const title=document.createElement('strong');title.className='leader-name';title.textContent=name;span.append(title,document.createTextNode(' · 팀장'));}else{span.append(document.createTextNode(name));}legend.append(span);});
+    people.concat(['공통 가능','팀 일정']).forEach((name,i)=>{const span=document.createElement('span');
+                                                       span.className='legend-item';
+                                                       const dot=document.createElement('i');
+                                                       dot.style.background=i<people.length?colors[i%colors.length]:(i===people.length?'#a5c69b':'#650d2b');
+                                                       span.append(dot);
+                                                       if(i<members.length&&members[i].leader){const title=document.createElement('strong');
+                                                                                               title.className='leader-name';
+                                                                                               title.textContent=name;
+                                                                                               span.append(title,document.createTextNode(' · 팀장'));}
+                                                       else{span.append(document.createTextNode(name));}legend.append(span);});
     function build(table,editing) {
         const head=table.tHead, body=table.tBodies[0];head.replaceChildren();body.replaceChildren();
         const tr=head.insertRow();const th=document.createElement('th');th.textContent='시간';tr.append(th);
-        days.forEach((name,d)=>{const h=document.createElement('th');const date=addDays(week,d);h.textContent=`${name} ${date.getMonth()+1}/${date.getDate()}`;if(dateKey(date)===dateKey(new Date()))h.className='today';tr.append(h);});
+        days.forEach((name,d)=>{const h=document.createElement('th');
+                                const date=addDays(week,d);
+                                h.textContent=`${name} ${date.getMonth()+1}/${date.getDate()}`;
+                                if(dateKey(date)===dateKey(new Date()))h.className='today';tr.append(h);});
         const eventsForWeek = editing ? [] : current().events;
-        // 일주일 전체에 가능 시간이 없고 팀 일정도 없는 연속 시간대만 접는다.
         const emptyAcrossWeek = t => !editing &&
             !memberIds.some(id => { const slots=memberSlots.get(id); return days.some((_,d)=>slots && slots.has(key(d,t))); }) &&
             !eventsForWeek.some(e => t>=e.start && t<e.end);
@@ -87,8 +146,13 @@ if (calendar) {
                 };
                 td.append(button);
                 for(let slot=start;slot<t;slot++) {
-                    const detail=body.insertRow();detail.className='calendar-fold-detail';detail.dataset.fold=String(start);detail.hidden=true;
-                    const th=document.createElement('th');th.textContent=time(slot);detail.append(th);
+                    const detail=body.insertRow();
+                    detail.className='calendar-fold-detail';
+                    detail.dataset.fold=String(start);
+                    detail.hidden=true;
+                    const th=document.createElement('th');
+                    th.textContent=time(slot);
+                    detail.append(th);
                     for(let d=0;d<7;d++)detail.insertCell();
                 }
                 continue;
@@ -96,10 +160,21 @@ if (calendar) {
             const row=body.insertRow();const label=document.createElement('th');label.textContent=time(t);row.append(label);
             for(let d=0;d<7;d++){
                 const td=row.insertCell();td.dataset.slot=key(d,t);
-                if(editing){const button=document.createElement('button');button.type='button';button.className='slot';button.dataset.slot=key(d,t);button.setAttribute('aria-label',`${days[d]} ${time(t)}`);td.append(button);continue;}
-                const all=people.length>0 && people.every((_,i)=>available(i,d,t));if(all)td.classList.add('common-slot');
-                people.forEach((name,i)=>{if(available(i,d,t)){const tag=document.createElement('span');tag.className='person-slot';tag.style.background=colors[i%colors.length];tag.textContent=name;td.append(tag);}});
-                eventsForWeek.filter(e=>e.day===d&&t>=e.start&&t<e.end).forEach(e=>{const tag=document.createElement('span');tag.className='event-slot';tag.textContent=e.name;td.append(tag);});
+                if(editing){const button=document.createElement('button');
+                            button.type='button';button.className='slot';
+                            button.dataset.slot=key(d,t);
+                            button.setAttribute('aria-label',`${days[d]} ${time(t)}`);
+                            td.append(button);continue;}
+                const all=people.length>0 && people.every((_,i)=>available(i,d,t));
+                if(all)td.classList.add('common-slot');
+                people.forEach((name,i)=>{if(available(i,d,t)){const tag=document.createElement('span');
+                                                               tag.className='person-slot';
+                                                               tag.style.background=colors[i%colors.length];
+                                                               tag.textContent=name;td.append(tag);}});
+                eventsForWeek.filter(e=>e.day===d&&t>=e.start&&t<e.end).forEach(e=>{const tag=document.createElement('span');
+                                                                                    tag.className='event-slot';
+                                                                                    tag.textContent=e.name;
+                                                                                    td.append(tag);});
             }
             t++;
         }
@@ -204,7 +279,6 @@ if (calendar) {
     document.getElementById('clear-availability').onclick=()=>{draft.clear();update();};
     document.getElementById('close-availability').onclick=()=>dialog.close();
     document.getElementById('save-availability').onclick=()=>{
-        // 드래그한 30분 칸을 연속 시간 범위로 합친 뒤 서버에 전송한다.
         const ranges=[];
         for(let d=0;d<7;d++){
             let t=0;
@@ -246,7 +320,6 @@ if (calendar) {
         }
         document.getElementById('schedule-start-at').value=date+'T'+time(Number(start.value));
         document.getElementById('schedule-end-at').value=Number(end.value)===48 ? dateKey(addDays(new Date(date+'T12:00:00'),1))+'T00:00' : date+'T'+time(Number(end.value));
-        // 브라우저 POST -> ScheduleController -> ScheduleDAO -> Oracle.
     };
     render();
 }
