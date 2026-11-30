@@ -33,30 +33,22 @@ public final class WorkspaceAccess {
         return null;
     }
 
-    public static Long projectId(HttpServletRequest request,
-                                 HttpServletResponse response)
-            throws IOException {
-
-        String value = request.getParameter("projectId");
-
-        if (value == null || value.isBlank()) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return null;
-        }
-
+    public static Long projectId(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        String raw = request.getParameter("projectId");
         try {
-            long projectId = Long.parseLong(value);
-
-            if (projectId <= 0) {
-                response.sendError(HttpServletResponse.SC_BAD_REQUEST);
-                return null;
-            }
-
-            return projectId;
-
-        } catch (NumberFormatException e) {
-            response.sendError(HttpServletResponse.SC_BAD_REQUEST);
-            return null;
+            long value = Long.parseLong(raw);
+            if (value > 0) return value;
+        } catch (NumberFormatException ignored) {
+            // Missing/invalid projectId handled below.
         }
+        response.sendError(HttpServletResponse.SC_BAD_REQUEST, "프로젝트 번호가 올바르지 않습니다.");
+        return null;
+    }
+
+    public static boolean onlyGetOrPost(HttpServletRequest request, HttpServletResponse response) throws Exception {
+        String method = request.getMethod();
+        if ("GET".equalsIgnoreCase(method) || "POST".equalsIgnoreCase(method)) return true;
+        response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
+        return false;
     }
 }
