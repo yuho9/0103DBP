@@ -60,7 +60,8 @@
                 <input type="hidden" name="projectId" value="${projectId}">
                 <input type="hidden" name="missionId" value="${mission.missionId}">
                 <input type="hidden" name="action" value="delete">
-                <button class="btn secondary mission-action js-confirm-delete" type="submit">삭제</button>
+                <button class="btn secondary mission-action js-confirm-delete js-team-mission-delete" type="submit"
+                  data-assigned-count="${mission.assignedCount}">삭제</button>
               </form>
             </c:if>
             <c:if test="${isProjectLeader and not mission.completed and not mission.pending}">
@@ -83,14 +84,6 @@
                 <input type="hidden" name="missionId" value="${mission.missionId}">
                 <input type="hidden" name="action" value="done">
                 <button class="btn secondary mission-action" type="submit">완료 표시</button>
-              </form>
-            </c:if>
-            <c:if test="${mission.canRequestApproval}">
-              <form method="post" action="${pageContext.request.contextPath}/myproject/mission-workflow">
-                <input type="hidden" name="projectId" value="${projectId}">
-                <input type="hidden" name="missionId" value="${mission.missionId}">
-                <input type="hidden" name="action" value="requestApproval">
-                <button class="btn secondary mission-action" type="submit">승인 요청</button>
               </form>
             </c:if>
             <c:if test="${isProjectLeader and mission.pending}">
@@ -163,5 +156,5 @@
   </dialog>
 </main></div>
 <%@ include file="/pages/common/footer.jsp" %>
-<script src="${pageContext.request.contextPath}/assets/js/mission-db-ui.js?v=14" defer></script>
+<script src="${pageContext.request.contextPath}/assets/js/mission-db-ui.js?v=15" defer></script>
 </body></html>
