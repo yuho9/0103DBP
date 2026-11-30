@@ -25,7 +25,9 @@ public class WorkspaceAccessDAO {
     public Long findActiveMemberId(long projectId, long userId) throws SQLException {
         JDBCUtil jdbc = new JDBCUtil();
         jdbc.setSqlAndParameters("SELECT project_member_id FROM project_member " +
+
                 "WHERE project_id = ? AND user_id = ? AND status = 'A'",
+
                 new Object[]{projectId, userId});
         try { ResultSet rs = jdbc.executeQuery(); return rs.next() ? rs.getLong(1) : null; }
         finally { jdbc.close(); }
