@@ -5,7 +5,6 @@ import com.campusmatching.model.dao.WorkspaceAccessDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** POST /myproject/mission-workflow - 배정/완료/승인 요청/승인/반려. */
 public class MissionWorkflowController implements Controller {
     private final WorkspaceAccessDAO access = new WorkspaceAccessDAO();
     private final MissionWorkflowDAO workflow = new MissionWorkflowDAO();

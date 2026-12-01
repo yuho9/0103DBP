@@ -1,6 +1,5 @@
 package com.campusmatching.model.domain;
 
-/** 주간 달력에 표시할 활성 팀원의 이름과 역할. */
 public class AvailabilityMember {
     private final long memberId;
     private final String displayName;

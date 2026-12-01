@@ -3,10 +3,7 @@ package com.campusmatching.model.dao;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 
-/** 프로젝트 공통 미션의 배정, 제출, 최종 승인 처리. 모든 다중 SQL 변경은 동일 트랜잭션에서 실행한다. */
 public class MissionWorkflowDAO {
-
-    /** 팀장이 ACTIVE 팀원을 배정. 이미 배정한 경우 중복 생성하지 않는다. */
     public boolean assign(long projectId, long missionId, long targetMemberId) throws SQLException {
         return transaction(jdbc -> {
             String status = lockMission(jdbc, projectId, missionId);
@@ -22,7 +19,6 @@ public class MissionWorkflowDAO {
         });
     }
 
-    /** 팀원 본인의 할당 작업을 DONE으로; 마지막 ACTIVE 담당자가 완료하면 자동으로 승인 대기(P). */
     public boolean markDone(long projectId, long missionId, long myMemberId) throws SQLException {
         return transaction(jdbc -> {
             String status = lockMission(jdbc, projectId, missionId);
@@ -34,8 +30,6 @@ public class MissionWorkflowDAO {
                     + "AND pm.project_id = ? AND pm.status = 'A')",
                     missionId, myMemberId, myMemberId, projectId);
             if (count != 1) return false;
-            // 미션 행을 FOR UPDATE로 잠근 같은 트랜잭션 안에서 마지막 완료 여부를 확인한다.
-            // 활성 배정자가 1명 이상이고 모두 D라면 별도 승인 요청 없이 P로 전환한다.
             int[] totals = assignmentCounts(jdbc, projectId, missionId);
             if (totals[0] > 0 && totals[0] == totals[1]) {
                 if (update(jdbc, "UPDATE mission SET status = 'P', "
@@ -50,7 +44,6 @@ public class MissionWorkflowDAO {
         });
     }
 
-    /** 이전 화면과의 호환성을 위해 승인 요청 API는 유지한다(새 화면에서는 사용하지 않음). */
     public boolean requestApproval(long projectId, long missionId, long requesterMemberId) throws SQLException {
         return transaction(jdbc -> {
             String status = lockMission(jdbc, projectId, missionId);
@@ -65,7 +58,6 @@ public class MissionWorkflowDAO {
         });
     }
 
-    /** 팀장 최종 승인. APPROVED_MEMBER_ID는 USER_ID가 아닌 PROJECT_MEMBER_ID. */
     public boolean approve(long projectId, long missionId, long leaderMemberId) throws SQLException {
         return transaction(jdbc -> {
             String status = lockMission(jdbc, projectId, missionId);
@@ -77,7 +69,6 @@ public class MissionWorkflowDAO {
         });
     }
 
-    /** 팀장 반려: 완료 제출된 배정은 재작업 필요 상태로 돌린다. */
     public boolean reject(long projectId, long missionId) throws SQLException {
         return transaction(jdbc -> {
             if (!"P".equals(lockMission(jdbc, projectId, missionId))) return false;
@@ -110,7 +101,6 @@ public class MissionWorkflowDAO {
         return rs.next() && rs.getInt(1) > 0;
     }
 
-    /** total active assignments, done active assignments. */
     private int[] assignmentCounts(JDBCUtil jdbc, long projectId, long missionId) throws SQLException {
         jdbc.setSqlAndParameters("SELECT COUNT(*), NVL(SUM(CASE WHEN ma.status = 'D' THEN 1 ELSE 0 END), 0) "
                 + "FROM mission_assignment ma JOIN project_member pm "
@@ -131,7 +121,6 @@ public class MissionWorkflowDAO {
     private boolean transaction(Work work) throws SQLException {
         JDBCUtil jdbc = new JDBCUtil();
         try {
-            // 현재 팀에서 사용하는 JDBCUtil은 Connection 생성 시 autoCommit=false로 설정해야 합니다.
             boolean result = work.run(jdbc);
             if (result) jdbc.commit(); else jdbc.rollback();
             return result;

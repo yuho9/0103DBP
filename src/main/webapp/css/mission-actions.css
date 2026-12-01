@@ -1,4 +1,3 @@
-/* 미션 관리: 팀 미션의 버튼을 폭 제한 없이 아래 줄에 표시해 잘림 방지 */
 #mission-list-page .mission-row.team-mission-row {
   display: grid;
   grid-template-columns: 25px minmax(0, 1fr);
@@ -24,7 +23,6 @@
 #mission-list-page .team-mission-actions form { display: inline-flex; align-items: center; margin: 0; }
 #mission-list-page .team-mission-actions .mission-action { white-space: nowrap; }
 #mission-list-page .team-mission-actions select { max-width: 170px; min-width: 110px; }
-/* 개인 미션: 체크 원을 누르면 DB에 완료 또는 다시 진행 상태가 저장된다. */
 #mission-list-page .todo-toggle-form { display: inline-flex; flex: 0 0 25px; margin: 0; }
 #mission-list-page .todo-check-toggle {
   appearance: none;

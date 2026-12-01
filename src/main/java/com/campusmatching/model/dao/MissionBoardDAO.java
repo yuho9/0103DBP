@@ -7,7 +7,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 미션 관리 페이지에 필요한 읽기 전용 요약. 실제 변경은 MissionController / MissionWorkflowController 담당. */
 public class MissionBoardDAO {
     public static class TeamMissionView {
         private final long missionId;
@@ -47,7 +46,6 @@ public class MissionBoardDAO {
         public String getName(){return name;}
     }
     public List<TeamMissionView> findMissions(long projectId, Long myMemberId) throws SQLException {
-        // ACTIVE 팀원에게 배정된 미션만 진행 현황에 포함. 나의 상태는 조회용으로만 사용.
         String sql = "SELECT m.mission_id,m.title,m.due_date,m.status, " +
             "COUNT(ma.assignment_id) AS assigned_count, " +
             "COUNT(CASE WHEN ma.status='D' THEN 1 END) AS done_count, " +

@@ -7,7 +7,6 @@ import com.campusmatching.model.dao.WorkspaceAccessDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** 팀장만 팀 미션 생성/수정/삭제. 개인 TODO는 기존 TodoController 사용. */
 public class MissionController implements Controller {
     private final MissionDAO missionDAO = new MissionDAO();
     private final WorkspaceAccessDAO accessDAO = new WorkspaceAccessDAO();
@@ -21,7 +20,6 @@ public class MissionController implements Controller {
         if (!"POST".equalsIgnoreCase(request.getMethod())) {
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED); return null;
         }
-        // 화면에서 버튼을 숨기는 것과 별개로 서버에서 권한 확인 필수
         if (!accessDAO.isLeader(projectId, userId)) {
             response.sendError(HttpServletResponse.SC_FORBIDDEN, "프로젝트 팀장만 팀 미션을 변경할 수 있습니다.");
             return null;

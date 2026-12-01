@@ -1,4 +1,3 @@
-// 미션 목록은 JSP가 서버 DB 조회 결과로 출력한다. 이 스크립트는 편집 다이얼로그만 제어한다.
 (() => {
     const dialog = document.getElementById('mission-editor');
     if (!dialog) return;
@@ -36,11 +35,8 @@
         if (!confirm(message)) e.preventDefault();
     }));
 
-    // 팀 미션 생성·수정·삭제 중 오류가 나도 404/409 화면으로 이동하지 않도록 처리.
-    // 다른 폼/워크플로 처리에는 영향 없음.
     document.querySelectorAll('form[action$="/myproject/mission"]').forEach(teamForm => {
         teamForm.addEventListener('submit', async event => {
-            // 삭제 확인 핸들러가 preventDefault()한 경우 제출하지 않는다.
             if (event.defaultPrevented) return;
             event.preventDefault();
             const button = teamForm.querySelector('button[type="submit"]');
@@ -70,9 +66,7 @@
             }
         });
     });
-
-    // 팀 미션 워크플로: 서버는 기존과 같이 권한·중복·상태를 검증한다.
-    // 오류 응답(400/403/404/409 등)은 페이지 이동 없이 팝업으로 안내한다.
+    
     document.querySelectorAll('form[action$="/myproject/mission-workflow"]').forEach(workflowForm => {
         workflowForm.addEventListener('submit', async event => {
             event.preventDefault();
@@ -91,7 +85,6 @@
                     credentials: 'same-origin',
                     redirect: 'follow'
                 });
-                // 로그인 만료 시 서버가 로그인 페이지로 리다이렉트할 수 있다.
                 if (response.redirected && /\/login(?:[/?#]|$)/.test(new URL(response.url).pathname)) {
                     alert('로그인이 만료되었습니다. 다시 로그인해 주세요.');
                     return;

@@ -15,7 +15,6 @@ import com.campusmatching.model.dao.HomeRecommendationDAO;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** 메인 상단 영역만 담당. 추천 영역은 기존 구현을 유지한다. */
 public class HomeController implements Controller {
 
     private final WorkspaceProjectDAO projectDAO = new WorkspaceProjectDAO();

@@ -1,6 +1,6 @@
 package com.campusmatching.model.domain;
 
-/** 요일별 반복 가능 시간. dayOfWeek: 월=1 ... 일=7. */
+// 요일별 반복 가능 시간. dayOfWeek: 월=1 ... 일=7
 public class MemberAvailability {
     private final long projectMemberId;
     private final int dayOfWeek;

@@ -9,7 +9,6 @@ import java.util.List;
 
 import com.campusmatching.model.domain.Schedule;
 
-/** 팀 일정 CRUD. 인증된 userId는 컨트롤러에서 전달한다. */
 public class ScheduleDAO {
 
     public List<Schedule> findByProjectId(long projectId, long currentUserId) throws SQLException {
@@ -40,7 +39,6 @@ public class ScheduleDAO {
         }
     }
 
-    /** 작성자 project_member_id는 로그인 사용자의 ACTIVE 멤버 정보에서 가져와야 한다. */
     public int create(long projectId, long creatorMemberId, String title,
                       String description, LocalDateTime startAt, LocalDateTime endAt)
             throws SQLException {
@@ -51,7 +49,6 @@ public class ScheduleDAO {
                 Timestamp.valueOf(startAt), Timestamp.valueOf(endAt), projectId, creatorMemberId});
     }
 
-    /** 작성자 또는 프로젝트 소유자만 수정 가능. */
     public int update(long scheduleId, long projectId, long userId, String title,
                       String description, LocalDateTime startAt, LocalDateTime endAt)
             throws SQLException {
