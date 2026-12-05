@@ -38,7 +38,9 @@ public class MyProjectsController implements Controller {
                 return null;
             }
             String action = request.getParameter("action");
-            if (projectId <= 0 || !"delete".equals(action)) {
+            if (projectId <= 0 || !("delete".equals(action)
+                    || "start".equals(action)
+                    || "success".equals(action) || "failure".equals(action))) {
                 response.sendError(HttpServletResponse.SC_BAD_REQUEST);
                 return null;
             }
@@ -50,7 +52,14 @@ public class MyProjectsController implements Controller {
                 request.getServletContext().log("내 프로젝트 변경 실패", e);
                 updated = false;
             }
-            return "redirect:/my-projects?tab=created&result=" + (updated ? action : "unavailable");
+            String returnTab = request.getParameter("tab");
+            if (!"joined".equals(returnTab) && !"completed".equals(returnTab)) returnTab = "created";
+            if (updated && "start".equals(action)) {
+                returnTab = "joined";
+            } else if (updated && ("success".equals(action) || "failure".equals(action))) {
+                returnTab = "completed";
+            }
+            return "redirect:/my-projects?tab=" + returnTab + "&result=" + (updated ? action : "unavailable");
         }
         if (!"GET".equalsIgnoreCase(request.getMethod())) {
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
@@ -61,7 +70,6 @@ public class MyProjectsController implements Controller {
                 session.setAttribute("myProjectsToken", UUID.randomUUID().toString());
             }
         }
-        dao.refreshExpiredProjects(userId);
         String tab = request.getParameter("tab");
         if (!"joined".equals(tab) && !"completed".equals(tab)) tab = "created";
         Map<String, Integer> projectCounts = new HashMap<>();

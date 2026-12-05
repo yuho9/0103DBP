@@ -98,9 +98,12 @@ public class MyProjectsDAO {
             try {
 
                 ProjectStatus status;
+                boolean recruitmentEnded;
 
                 try (PreparedStatement ps = conn.prepareStatement(
-                        "SELECT STATUS FROM PROJECT WHERE PROJECT_ID = ? AND OWNER_ID = ? FOR UPDATE")) {
+                        "SELECT STATUS, CASE WHEN TRUNC(RECRUITMENT_END) < TRUNC(SYSDATE) "
+                        + "THEN 1 ELSE 0 END AS RECRUITMENT_ENDED "
+                        + "FROM PROJECT WHERE PROJECT_ID = ? AND OWNER_ID = ? FOR UPDATE")) {
 
                     ps.setLong(1, projectId);
                     ps.setLong(2, userId);
@@ -113,6 +116,7 @@ public class MyProjectsDAO {
                         }
 
                         status = ProjectStatus.fromCode(rs.getString(1));
+                        recruitmentEnded = rs.getInt("RECRUITMENT_ENDED") == 1;
                     }
                 }
 
@@ -123,66 +127,21 @@ public class MyProjectsDAO {
                     success = status == ProjectStatus.RECRUITING
                             && deleteUnused(conn, userId, projectId);
 
-                } else if ("start".equals(action) || "fail".equals(action)) {
+                } else if ("start".equals(action)) {
 
-                    // 모집 결과를 확정하기 전에 대기 중인 지원/제안을 먼저 처리한다.
+                    // 정원 미충족이어도 팀장이 직접 프로젝트를 시작할 수 있다.
                     success = status == ProjectStatus.RECRUITING
-                            && !hasRows(conn,
-                                    "SELECT COUNT(*) FROM APPLICATION WHERE PROJECT_ID = ? AND STATUS IN ('P', 'V')",
-                                    projectId)
-                            && !hasRows(conn,
-                                    "SELECT COUNT(*) FROM PROPOSAL WHERE PROJECT_ID = ? AND STATUS = 'P'",
-                                    projectId);
+                            && startProject(conn, projectId, userId);
 
-                    if (success && "fail".equals(action)) {
-
-                        success = !hasRows(conn,
-                                "SELECT COUNT(*) FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID <> ? AND STATUS = 'A'",
-                                projectId, userId);
-                    }
-
-                    if (success && "start".equals(action)) {
-
-                        // 기존 생성 DAO는 팀장 행을 만들지 않으므로 필요할 때 등록한다.
-                        if (hasRows(conn,
-                                "SELECT COUNT(*) FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID = ?",
-                                projectId, userId)) {
-
-                            success = hasRows(conn,
-                                    "SELECT COUNT(*) FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID = ? AND MEMBER_ROLE = 'LEADER' AND STATUS = 'A'",
-                                    projectId, userId);
-
-                        } else {
-
-                            success = execute(conn,
-                                    "INSERT INTO PROJECT_MEMBER (PROJECT_ID, USER_ID, MEMBER_ROLE, JOINED_AT, STATUS) VALUES (?, ?, 'LEADER', SYSDATE, 'A')",
-                                    projectId, userId) == 1;
-                        }
-                    }
-
-                    if (success) {
-
-                        success = updateStatus(
-                                conn,
-                                projectId,
-                                userId,
-                                status,
-                                "start".equals(action)
-                                        ? ProjectStatus.IN_PROGRESS
-                                        : ProjectStatus.FAILED
-                        );
-                    }
-
-                } else if ("complete".equals(action)) {
-
-                    success = status == ProjectStatus.IN_PROGRESS
-                            && updateStatus(
-                                    conn,
-                                    projectId,
-                                    userId,
-                                    status,
-                                    ProjectStatus.COMPLETED
-                            );
+                } else if ("success".equals(action) || "failure".equals(action)) {
+                    // 팀장은 모집마감 또는 진행중인 프로젝트의 종료 결과를 선택할 수 있다.
+                    success = (status == ProjectStatus.IN_PROGRESS
+                            || status == ProjectStatus.COMPLETED
+                            || status == ProjectStatus.FAILED
+                            || (status == ProjectStatus.RECRUITING && recruitmentEnded))
+                            && updateStatus(conn, projectId, userId, status,
+                                    "success".equals(action) ? ProjectStatus.COMPLETED
+                                            : ProjectStatus.FAILED);
 
                 } else {
                     success = false;
@@ -202,6 +161,28 @@ public class MyProjectsDAO {
                 throw e;
             }
         }
+    }
+
+    private boolean startProject(Connection conn, long projectId, long userId)
+            throws SQLException {
+
+        // 자동 시작과 동일하게 팀장 정보가 없으면 등록한다.
+        execute(conn,
+                "INSERT INTO PROJECT_MEMBER (PROJECT_ID, USER_ID, MEMBER_ROLE, JOINED_AT, STATUS) "
+                + "SELECT ?, ?, 'LEADER', SYSDATE, 'A' FROM DUAL "
+                + "WHERE NOT EXISTS (SELECT 1 FROM PROJECT_MEMBER "
+                + "WHERE PROJECT_ID = ? AND USER_ID = ?)",
+                projectId, userId, projectId, userId);
+
+        if (!hasRows(conn,
+                "SELECT COUNT(*) FROM PROJECT_MEMBER WHERE PROJECT_ID = ? "
+                + "AND USER_ID = ? AND MEMBER_ROLE = 'LEADER' AND STATUS = 'A'",
+                projectId, userId)) {
+            return false;
+        }
+
+        return updateStatus(conn, projectId, userId,
+                ProjectStatus.RECRUITING, ProjectStatus.IN_PROGRESS);
     }
 
     private boolean updateStatus(Connection conn,
@@ -291,90 +272,6 @@ public class MyProjectsDAO {
             }
 
             return ps.executeUpdate();
-        }
-    }
-
-    public void refreshExpiredProjects(long userId) throws SQLException {
-
-        String lockSql = """
-            SELECT PROJECT_ID
-            FROM PROJECT
-            WHERE OWNER_ID = ?
-              AND STATUS = 'R'
-              AND TRUNC(RECRUITMENT_END) < TRUNC(SYSDATE)
-            FOR UPDATE
-            """;
-
-        String updateSql = """
-            UPDATE PROJECT P
-            SET STATUS = 'F'
-            WHERE P.OWNER_ID = ?
-              AND P.STATUS = 'R'
-              AND TRUNC(P.RECRUITMENT_END) < TRUNC(SYSDATE)
-              AND P.MAX_MEMBERS > (
-                  SELECT 1 + COUNT(DISTINCT PM.USER_ID)
-                  FROM PROJECT_MEMBER PM
-                  WHERE PM.PROJECT_ID = P.PROJECT_ID
-                    AND PM.USER_ID <> P.OWNER_ID
-                    AND PM.STATUS = 'A'
-              )
-            """;
-
-        // 종료일이 지난 진행 중 프로젝트는 완료 상태로 변경한다.
-        // 로그인한 회원이 소유하거나 활동 중인 프로젝트만 처리한다.
-        String completeSql = """
-            UPDATE PROJECT P
-            SET STATUS = 'C'
-            WHERE P.STATUS = 'I'
-              AND TRUNC(P.END_DATE) < TRUNC(SYSDATE)
-              AND (P.OWNER_ID = ?
-                   OR EXISTS (
-                       SELECT 1
-                       FROM PROJECT_MEMBER PM
-                       WHERE PM.PROJECT_ID = P.PROJECT_ID
-                         AND PM.USER_ID = ?
-                         AND PM.STATUS = 'A'
-                   ))
-            """;
-
-        try (Connection conn = connectionManager.getConnection()) {
-
-            conn.setAutoCommit(false);
-
-            try {
-
-                try (PreparedStatement ps = conn.prepareStatement(lockSql)) {
-
-                    ps.setLong(1, userId);
-
-                    try (ResultSet rs = ps.executeQuery()) {
-
-                        while (rs.next()) {
-                            // 모집이 만료된 프로젝트의 행을 잠근다.
-                        }
-                    }
-                }
-
-                try (PreparedStatement ps = conn.prepareStatement(updateSql)) {
-
-                    ps.setLong(1, userId);
-                    ps.executeUpdate();
-                }
-
-                try (PreparedStatement ps = conn.prepareStatement(completeSql)) {
-
-                    ps.setLong(1, userId);
-                    ps.setLong(2, userId);
-                    ps.executeUpdate();
-                }
-
-                conn.commit();
-
-            } catch (SQLException | RuntimeException e) {
-
-                conn.rollback();
-                throw e;
-            }
         }
     }
 

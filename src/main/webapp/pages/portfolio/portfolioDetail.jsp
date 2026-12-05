@@ -78,6 +78,12 @@
             </c:choose>
 
             <c:choose>
+                <c:when test="${fromMembers and param.from eq 'matching-applicants'}">
+                    <a class="portfolio-btn outline" href="${pageContext.request.contextPath}/matching/leader?tab=applicants">돌아가기</a>
+                </c:when>
+                <c:when test="${fromMembers and param.from eq 'matching-sent'}">
+                    <a class="portfolio-btn outline" href="${pageContext.request.contextPath}/matching/leader?tab=sent">돌아가기</a>
+                </c:when>
                 <c:when test="${fromMembers}">
                     <a class="portfolio-btn outline"
                        href="${pageContext.request.contextPath}/members">

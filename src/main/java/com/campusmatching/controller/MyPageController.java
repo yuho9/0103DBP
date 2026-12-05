@@ -13,7 +13,6 @@ import com.campusmatching.model.service.MatchingManager;
 import com.campusmatching.model.service.PortfolioManager;
 import com.campusmatching.model.service.ProfileManager;
 import com.campusmatching.model.service.ProjectCountManager;
-import com.campusmatching.model.dao.MyProjectsDAO;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -36,8 +35,6 @@ public class MyPageController implements Controller {
     private final ProjectCountManager projectCountManager =
             new ProjectCountManager();
     
-    private final MyProjectsDAO myProjectsDAO =
-            new MyProjectsDAO();
 
     @Override
     public String execute(HttpServletRequest request,
@@ -87,9 +84,6 @@ public class MyPageController implements Controller {
         });
 
         request.setAttribute("portfolios", portfolios);
-
-        // 프로젝트 상태를 먼저 갱신한 뒤 업적과 프로젝트 개수를 조회한다.
-        myProjectsDAO.refreshExpiredProjects(userId);
 
         request.setAttribute(
                 "projectSuccessCount",

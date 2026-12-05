@@ -24,7 +24,11 @@ public class MatchingDAO {
         String sql;
         switch (tab) {
         case "sent":
-            sql = "SELECT R.PROPOSAL_ID AS ID, P.PROJECT_ID, P.TITLE, U.USER_NAME, "
+            sql = "SELECT R.PROPOSAL_ID AS ID, P.PROJECT_ID, P.TITLE, "
+                + "NVL((SELECT MAX(PF.NICKNAME) FROM PROFILE PF WHERE PF.USER_ID = U.USER_ID), '닉네임 미등록') AS USER_NAME, "
+                + "U.USER_ID AS PERSON_ID, NVL((SELECT MAX(PT.PORTFOLIO_ID) FROM PORTFOLIO PT "
+                + "WHERE PT.OWNER_ID = U.USER_ID AND PT.IS_MAIN = 'Y' AND PT.IS_PUBLIC = 'Y' "
+                + "AND U.ACCOUNT_STATUS = 'A'), 0) AS PUBLIC_PORTFOLIO_ID, "
                 + "(SELECT LISTAGG(PS.SKILL_NAME, ', ' ON OVERFLOW TRUNCATE) WITHIN GROUP (ORDER BY PS.SKILL_NAME) FROM PROFILE PF JOIN PROFILE_SKILL PS ON PS.USER_ID = PF.USER_ID WHERE PF.USER_ID = U.USER_ID) AS SKILLS, (SELECT MAX(PF.DESIRED_POSITION) FROM PROFILE PF WHERE PF.USER_ID = U.USER_ID) AS POSITION, "
                 + "R.MESSAGE, R.STATUS, R.PROPOSED_AT AS REQUEST_DATE, P.STATUS AS PROJECT_STATUS "
                 + "FROM PROPOSAL R JOIN PROJECT P ON R.PROJECT_ID = P.PROJECT_ID "
@@ -80,6 +84,10 @@ public class MatchingDAO {
 
                     item.setSkills(rs.getString("SKILLS"));
                     item.setPosition(rs.getString("POSITION"));
+                    if ("sent".equals(tab)) {
+                        item.setPersonId(rs.getLong("PERSON_ID"));
+                        item.setPublicPortfolioId(rs.getLong("PUBLIC_PORTFOLIO_ID"));
+                    }
 
                     list.add(item);
                 }

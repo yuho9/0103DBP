@@ -1,6 +1,15 @@
 package com.campusmatching.controller;
 
 import java.util.UUID;
+import java.util.List;
+import java.util.Map;
+import java.util.HashMap;
+
+import com.campusmatching.model.dao.ProjectDAO;
+import com.campusmatching.model.dao.CategoryDAO;
+import com.campusmatching.model.dao.TagDAO;
+import com.campusmatching.model.domain.MatchingSummary;
+import com.campusmatching.model.domain.Project;
 
 import com.campusmatching.model.service.MatchingManager;
 
@@ -67,7 +76,28 @@ public class MatchingPageController implements Controller {
             }
         }
         request.setAttribute("activeTab", tab);
-        request.setAttribute("matchingList", matchingManager.findByTab(userId, tab));
+        List<MatchingSummary> matchingList = matchingManager.findByTab(userId, tab);
+        request.setAttribute("matchingList", matchingList);
+
+        // 지원한 프로젝트는 탐색 화면의 카드 정보를 이용한다.
+        if ("applied".equals(tab)) {
+            ProjectDAO projectDAO = new ProjectDAO();
+            CategoryDAO categoryDAO = new CategoryDAO();
+            TagDAO tagDAO = new TagDAO();
+            Map<Long, ProjectCard> cards = new HashMap<>();
+            for (MatchingSummary item : matchingList) {
+                long projectId = item.getProjectId();
+                if (cards.containsKey(projectId)) continue;
+                Project project = projectDAO.findById(projectId);
+                if (project != null) {
+                    cards.put(projectId, new ProjectCard(project,
+                            categoryDAO.findByProjectId(projectId),
+                            tagDAO.findByProjectId(projectId),
+                            projectDAO.countActiveMembers(projectId), 0, false));
+                }
+            }
+            request.setAttribute("appliedCards", cards);
+        }
         request.setAttribute("matchingCounts", matchingManager.getMatchingCounts(userId));
         return "/pages/matching/matching-" + mode + ".jsp";
     }
