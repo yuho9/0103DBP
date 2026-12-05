@@ -75,78 +75,77 @@
         </c:when>
         <c:otherwise>
           <c:forEach var="item" items="${matchingList}">
-            <c:choose>
-              <c:when test="${activeTab eq 'applied'}">
-                <c:set var="card" value="${appliedCards[item.projectId]}" />
-                <article class="data-card applied-project-card">
-                  <div class="applied-thumb">
-                    <div><b><c:out value="${card.category.name}" default="PROJECT" /></b>
-                      <small>함께 만들어갈 다음 프로젝트</small></div>
-                    <span class="applied-num">↗</span>
-                  </div>
-                  <div class="applied-content">
-                    <div class="card-head">
-                      <span class="status ${item.statusLabel eq '수락' ? 'match-accepted' : item.statusLabel eq '거절' ? 'match-rejected' : (item.statusLabel eq '대기중' or item.statusLabel eq '검토중') ? 'match-pending' : item.statusLabel eq '취소' ? 'match-canceled' : ''}"><c:out value="${item.statusLabel}" /></span>
-                      <span class="small text-muted">지원일 <c:out value="${item.date}" /></span>
+            <c:set var="card" value="${projectCards[item.projectId]}" />
+            <article class="data-card applied-project-card">
+              <div class="applied-thumb">
+                <div>
+                  <b><c:out value="${card.category.name}" default="PROJECT" /></b>
+                  <small>함께 만들어갈 다음 프로젝트</small>
+                </div>
+                <span class="applied-num">↗</span>
+              </div>
+              <div class="applied-content">
+                <div class="card-head">
+                  <span class="status ${item.statusLabel eq '수락' ? 'match-accepted' : item.statusLabel eq '거절' ? 'match-rejected' : (item.statusLabel eq '대기중' or item.statusLabel eq '검토중') ? 'match-pending' : item.statusLabel eq '취소' ? 'match-canceled' : ''}"><c:out value="${item.statusLabel}" /></span>
+                  <span class="small text-muted">${activeTab eq 'received' ? '제안일' : '지원일'} <c:out value="${item.date}" /></span>
+                </div>
+                <h2><c:out value="${item.title}" /></h2>
+                <p class="card-meta">프로젝트 상태:
+                  <c:choose>
+                    <c:when test="${card.project.status eq 'RECRUITING'}">모집중</c:when>
+                    <c:when test="${card.project.status eq 'IN_PROGRESS'}">진행중</c:when>
+                    <c:when test="${card.project.status eq 'COMPLETED'}">성공</c:when>
+                    <c:when test="${card.project.status eq 'FAILED'}">실패</c:when>
+                    <c:otherwise>미정</c:otherwise>
+                  </c:choose>
+                </p>
+                <p class="applied-description"><c:out value="${card.project.description}" /></p>
+                <div class="applied-tags">
+                  <c:forEach var="tag" items="${card.tags}"><span><c:out value="${tag.name}" /></span></c:forEach>
+                </div>
+                <c:choose>
+                  <c:when test="${activeTab eq 'received'}">
+                    <div class="card-detail">
+                      <b>제안한 운영자: <c:out value="${item.userName}" /></b>
+                      <p>기술: <c:out value="${item.skills}" default="등록된 기술 없음" /></p>
+                      <c:if test="${not empty item.position}"><p>희망 포지션: <c:out value="${item.position}" /></p></c:if>
+                      <p>제안 메시지: <c:out value="${item.message}" default="작성된 메시지가 없습니다." /></p>
                     </div>
-                    <h2><c:out value="${item.title}" /></h2>
-                    <p class="card-meta">프로젝트 상태:
-                      <c:choose>
-                        <c:when test="${card.project.status eq 'RECRUITING'}">모집중</c:when>
-                        <c:when test="${card.project.status eq 'IN_PROGRESS'}">진행중</c:when>
-                        <c:when test="${card.project.status eq 'COMPLETED'}">성공</c:when>
-                        <c:when test="${card.project.status eq 'FAILED'}">실패</c:when>
-                        <c:otherwise>미정</c:otherwise>
-                      </c:choose>
-                    </p>
-                    <p class="applied-description"><c:out value="${card.project.description}" /></p>
-                    <div class="applied-tags">
-                      <c:forEach var="tag" items="${card.tags}"><span><c:out value="${tag.name}" /></span></c:forEach>
-                    </div>
+                  </c:when>
+                  <c:otherwise>
                     <c:if test="${not empty item.message}">
                       <details class="applied-message"><summary>내 지원 메시지</summary><p><c:out value="${item.message}" /></p></details>
                     </c:if>
-                    <div class="applied-foot">
-                      <span>참여 <c:out value="${card.activeMemberCount}" /> / <c:out value="${card.project.maxMembers}" />명 · <c:out value="${card.project.recruitmentEnd}" /> 마감</span>
-                      <a href="${pageContext.request.contextPath}/projects/detail?projectId=${item.projectId}&amp;from=applied">자세히 보기 ↗</a>
-                    </div>
-                  </div>
-                </article>
-              </c:when>
-              <c:otherwise>
-            <article class="data-card matching-card">
-              <div>
-                <div class="card-head"><span class="status ${item.statusLabel eq '수락' ? 'match-accepted' : item.statusLabel eq '거절' ? 'match-rejected' : item.statusLabel eq '대기중' ? 'match-pending' : item.statusLabel eq '취소' ? 'match-canceled' : ''}"><c:out value="${item.statusLabel}" /></span>
-                  <span class="small text-muted"><c:out value="${item.date}" /></span></div>
-                <h2><c:out value="${item.title}" /></h2>
-                <p class="card-meta">${activeTab eq 'applicants' ? '지원자' : activeTab eq 'sent' ? '제안 대상' : activeTab eq 'applied' ? '프로젝트 운영자' : '제안한 운영자'}: <c:out value="${item.userName}" /></p>
-                <div class="card-detail">
-                  <c:choose><c:when test="${not empty item.message}"><c:out value="${item.message}" /></c:when><c:otherwise>작성된 메시지가 없습니다.</c:otherwise></c:choose>
+                  </c:otherwise>
+                </c:choose>
+                <div class="applied-foot">
+                  <span>참여 <c:out value="${card.activeMemberCount}" /> / <c:out value="${card.project.maxMembers}" />명 · <c:out value="${card.project.recruitmentEnd}" /> 마감</span>
+                  <a href="${pageContext.request.contextPath}/projects/detail?projectId=${item.projectId}&amp;from=${activeTab}">자세히 보기 ↗</a>
                 </div>
-                <c:if test="${item.actionable}">
-                  <form class="card-actions" method="post" action="${pageContext.request.contextPath}/matching/member" onsubmit="return confirm('선택한 내용으로 처리하시겠습니까?');">
-                    <input type="hidden" name="tab" value="${activeTab}">
-                    <input type="hidden" name="id" value="${item.id}">
-                    <input type="hidden" name="projectId" value="${item.projectId}">
-                    <input type="hidden" name="token" value="${sessionScope.matchingToken}">
-                    <button type="submit" name="decision" value="ACCEPTED" class="btn primary small">수락</button>
-                    <button type="submit" name="decision" value="REJECTED" class="btn danger small">거절</button>
-                  </form>
-                </c:if>
-                <c:if test="${not item.actionable}">
-                  <p class="status-note"><c:choose>
-                    <c:when test="${item.status eq 'ACCEPTED'}">수락 완료된 항목입니다.</c:when>
-                    <c:when test="${item.status eq 'REJECTED'}">거절 처리된 항목입니다.</c:when>
-                    <c:when test="${item.status eq 'CANCELED'}">취소된 항목입니다.</c:when>
-                    <c:when test="${activeTab eq 'applicants' or activeTab eq 'received'}">현재 처리할 수 없는 요청입니다.</c:when>
-                    <c:otherwise>상대방의 답변을 기다리고 있습니다.</c:otherwise>
-                  </c:choose></p>
+                <c:if test="${activeTab eq 'received'}">
+                  <c:choose>
+                    <c:when test="${item.actionable}">
+                      <form class="card-actions" method="post" action="${pageContext.request.contextPath}/matching/member" onsubmit="return confirm('선택한 내용으로 처리하시겠습니까?');">
+                        <input type="hidden" name="tab" value="received">
+                        <input type="hidden" name="id" value="${item.id}">
+                        <input type="hidden" name="projectId" value="${item.projectId}">
+                        <input type="hidden" name="token" value="${sessionScope.matchingToken}">
+                        <button type="submit" name="decision" value="ACCEPTED" class="btn primary small">수락</button>
+                        <button type="submit" name="decision" value="REJECTED" class="btn danger small">거절</button>
+                      </form>
+                    </c:when>
+                    <c:otherwise>
+                      <p class="status-note"><c:choose>
+                        <c:when test="${item.status eq 'ACCEPTED'}">수락 완료된 항목입니다.</c:when>
+                        <c:when test="${item.status eq 'REJECTED'}">거절 처리된 항목입니다.</c:when>
+                        <c:when test="${item.status eq 'CANCELED'}">취소된 항목입니다.</c:when>
+                        <c:otherwise>현재 처리할 수 없는 요청입니다.</c:otherwise>
+                      </c:choose></p>
+                    </c:otherwise>
+                  </c:choose>
                 </c:if>
               </div>
-              <div class="matching-person"><h3>${activeTab eq 'applicants' ? '지원자 정보' : activeTab eq 'sent' ? '제안받은 팀원' : activeTab eq 'applied' ? '프로젝트 정보' : '운영자 정보'}</h3><p class="person-name"><c:out value="${item.userName}" /></p><p><c:out value="${item.skills}" default="등록된 기술 없음" /></p><c:if test="${not empty item.position}"><p class="card-footnote"><c:out value="${item.position}" /></p></c:if></div>
             </article>
-              </c:otherwise>
-            </c:choose>
           </c:forEach>
         </c:otherwise>
       </c:choose>

@@ -32,17 +32,18 @@ Integer activeObj = (Integer) request.getAttribute("activeMemberCount");
 int activeMemberCount = (activeObj == null) ? 0 : activeObj.intValue();
 boolean scrapped = Boolean.TRUE.equals(request.getAttribute("scrapped"));
 boolean applied = Boolean.TRUE.equals(request.getAttribute("applied"));
-// 지원한 프로젝트 목록에서 들어온 경우에는 목록 이동만 제공한다.
+// 매칭관리 목록에서 들어온 경우에는 목록 이동만 제공한다.
 boolean fromApplied = "applied".equals(request.getParameter("from"));
+boolean fromReceived = "received".equals(request.getParameter("from"));
 
 ProjectStatus st = project.getStatus();
 String statusText = "모집 중";
 if (st == ProjectStatus.IN_PROGRESS)
 	statusText = "진행 중";
 else if (st == ProjectStatus.COMPLETED)
-	statusText = fromApplied ? "성공" : "완료";
+	statusText = (fromApplied || fromReceived) ? "성공" : "완료";
 else if (st == ProjectStatus.FAILED)
-	statusText = fromApplied ? "실패" : "종료";
+	statusText = (fromApplied || fromReceived) ? "실패" : "종료";
 
 String meetingText = "-";
 if (project.getMeetingType() != null) {
@@ -92,7 +93,7 @@ else if (full)
 
 if (notStarted)
 	closedText = "모집 시작 전이에요";
-Object loginUid = session.getAttribute("userId"); // TODO: 팀의 로그인 세션 이름에 맞추기
+Object loginUid = session.getAttribute("userId");
 boolean isOwner = loginUid != null && project.getOwner() != null
 		&& String.valueOf(project.getOwner().getUserId()).equals(String.valueOf(loginUid));
 %>
@@ -250,7 +251,9 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 					</p>
 
 					<div class="actions">
-                        <% if (fromApplied) { %>
+                        <% if (fromReceived) { %>
+                            <a class="btn btn-outline" href="<%=ctx%>/matching/member?tab=received">목록으로</a>
+                        <% } else if (fromApplied) { %>
                             <a class="btn btn-outline" href="<%=ctx%>/matching/member?tab=applied">목록으로</a>
                         <% } else { %>
 						<%
