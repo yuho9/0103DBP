@@ -32,15 +32,17 @@ Integer activeObj = (Integer) request.getAttribute("activeMemberCount");
 int activeMemberCount = (activeObj == null) ? 0 : activeObj.intValue();
 boolean scrapped = Boolean.TRUE.equals(request.getAttribute("scrapped"));
 boolean applied = Boolean.TRUE.equals(request.getAttribute("applied"));
+// 지원한 프로젝트 목록에서 들어온 경우에는 목록 이동만 제공한다.
+boolean fromApplied = "applied".equals(request.getParameter("from"));
 
 ProjectStatus st = project.getStatus();
 String statusText = "모집 중";
 if (st == ProjectStatus.IN_PROGRESS)
 	statusText = "진행 중";
 else if (st == ProjectStatus.COMPLETED)
-	statusText = "완료";
+	statusText = fromApplied ? "성공" : "완료";
 else if (st == ProjectStatus.FAILED)
-	statusText = "종료";
+	statusText = fromApplied ? "실패" : "종료";
 
 String meetingText = "-";
 if (project.getMeetingType() != null) {
@@ -248,6 +250,9 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 					</p>
 
 					<div class="actions">
+                        <% if (fromApplied) { %>
+                            <a class="btn btn-outline" href="<%=ctx%>/matching/member?tab=applied">목록으로</a>
+                        <% } else { %>
 						<%
 						if (isOwner) {
 						%>
@@ -286,6 +291,7 @@ boolean isOwner = loginUid != null && project.getOwner() != null
 						</form>
 
 						<a class="btn btn-outline" href="<%=ctx%>/projects">목록으로</a>
+                        <% } %>
 					</div>
 				</div>
 				<p class="notice">지원할 때 선택한 포트폴리오는 제출 당시 내용으로 보관돼요.</p>

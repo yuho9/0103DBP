@@ -11,6 +11,8 @@ public class MatchingSummary {
     private boolean actionable;
     private String skills;
     private String position;
+    private long personId;
+    private long publicPortfolioId;
 
     public MatchingSummary() { }
 
@@ -37,6 +39,10 @@ public class MatchingSummary {
     public String getPosition() { return position; }
     public void setSkills(String skills) { this.skills = skills; }
     public void setPosition(String position) { this.position = position; }
+    public long getPersonId() { return personId; }
+    public void setPersonId(long personId) { this.personId = personId; }
+    public long getPublicPortfolioId() { return publicPortfolioId; }
+    public void setPublicPortfolioId(long publicPortfolioId) { this.publicPortfolioId = publicPortfolioId; }
     public boolean isActionable() { return actionable; }
 
     public void setId(long id) { this.id = id; }
