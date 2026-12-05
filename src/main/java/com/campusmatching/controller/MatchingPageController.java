@@ -79,8 +79,8 @@ public class MatchingPageController implements Controller {
         List<MatchingSummary> matchingList = matchingManager.findByTab(userId, tab);
         request.setAttribute("matchingList", matchingList);
 
-        // 지원한 프로젝트는 탐색 화면의 카드 정보를 이용한다.
-        if ("applied".equals(tab)) {
+        // 지원 및 제안 목록에 탐색 화면의 카드 정보를 이용한다.
+        if ("applied".equals(tab) || "received".equals(tab)) {
             ProjectDAO projectDAO = new ProjectDAO();
             CategoryDAO categoryDAO = new CategoryDAO();
             TagDAO tagDAO = new TagDAO();
@@ -96,7 +96,7 @@ public class MatchingPageController implements Controller {
                             projectDAO.countActiveMembers(projectId), 0, false));
                 }
             }
-            request.setAttribute("appliedCards", cards);
+            request.setAttribute("projectCards", cards);
         }
         request.setAttribute("matchingCounts", matchingManager.getMatchingCounts(userId));
         return "/pages/matching/matching-" + mode + ".jsp";
