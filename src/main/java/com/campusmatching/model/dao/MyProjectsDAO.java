@@ -13,7 +13,6 @@ import com.campusmatching.model.domain.ProjectSummary;
 import com.campusmatching.model.domain.ProjectStatus;
 import com.campusmatching.model.service.ConnectionManager;
 
-/** ProjectCountDAO의 구분 조건과 동일하게 실제 프로젝트 목록을 조회. */
 public class MyProjectsDAO {
 
     private final ConnectionManager connectionManager = new ConnectionManager();
@@ -87,7 +86,6 @@ public class MyProjectsDAO {
         return result;
     }
 
-    // 프로젝트 상태를 바꾸거나 삭제할 때에는 로그인한 소유자만 허용한다.
     public boolean changeProject(long userId, long projectId, String action)
             throws SQLException {
 
@@ -129,12 +127,10 @@ public class MyProjectsDAO {
 
                 } else if ("start".equals(action)) {
 
-                    // 정원 미충족이어도 팀장이 직접 프로젝트를 시작할 수 있다.
                     success = status == ProjectStatus.RECRUITING
                             && startProject(conn, projectId, userId);
 
                 } else if ("success".equals(action) || "failure".equals(action)) {
-                    // 팀장은 모집마감 또는 진행중인 프로젝트의 종료 결과를 선택할 수 있다.
                     success = (status == ProjectStatus.IN_PROGRESS
                             || status == ProjectStatus.COMPLETED
                             || status == ProjectStatus.FAILED
@@ -166,7 +162,6 @@ public class MyProjectsDAO {
     private boolean startProject(Connection conn, long projectId, long userId)
             throws SQLException {
 
-        // 자동 시작과 동일하게 팀장 정보가 없으면 등록한다.
         execute(conn,
                 "INSERT INTO PROJECT_MEMBER (PROJECT_ID, USER_ID, MEMBER_ROLE, JOINED_AT, STATUS) "
                 + "SELECT ?, ?, 'LEADER', SYSDATE, 'A' FROM DUAL "
@@ -205,7 +200,6 @@ public class MyProjectsDAO {
                                  long projectId)
             throws SQLException {
 
-        // 지원, 제안, 미션, 일정, 다른 팀원의 기록을 임의로 삭제하지 않는다.
         for (String table : new String[]{"APPLICATION", "PROPOSAL", "MISSION", "SCHEDULE"}) {
 
             if (hasRows(conn,
@@ -234,7 +228,6 @@ public class MyProjectsDAO {
             }
         }
 
-        // 연결 정보만 지운다. CATEGORY, TAG 원본 및 USER_INFO는 유지한다.
         for (String table : new String[]{"PROJECT_CATEGORY", "PROJECT_TAG", "PROJECT_SCRAP", "PROJECT_MEMBER"}) {
 
             execute(conn,

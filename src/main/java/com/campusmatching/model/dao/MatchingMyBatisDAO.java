@@ -20,7 +20,6 @@ public class MatchingMyBatisDAO {
     private final ConnectionManager connectionManager = new ConnectionManager();
     private static SqlSessionFactory sqlSessionFactory;
 
-    // 기존 ConnectionManager의 DB 접속을 재사용하므로 XML에 비밀번호를 적지 않는다.
     private static synchronized SqlSessionFactory getSqlSessionFactory() throws SQLException {
         if (sqlSessionFactory == null) {
             try (Reader reader = Resources.getResourceAsReader("matching-mybatis-config.xml")) {

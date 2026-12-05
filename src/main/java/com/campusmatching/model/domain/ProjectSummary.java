@@ -1,6 +1,5 @@
 package com.campusmatching.model.domain;
 
-/** 내 프로젝트 목록 카드에 필요한 데이터만 담는 클래스. */
 public class ProjectSummary {
     private final long projectId;
     private final String title;
