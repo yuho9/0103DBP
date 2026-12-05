@@ -1,6 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<%-- 직접 JSP로 접근하면 컨트롤러 경유로 다시 요청 --%>
 <% if (request.getAttribute("projects") == null) {
     String tab = request.getParameter("tab");
     response.sendRedirect(request.getContextPath() + "/my-projects"

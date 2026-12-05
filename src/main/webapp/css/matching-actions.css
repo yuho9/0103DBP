@@ -1,14 +1,10 @@
 @charset "UTF-8";
-/* 기존 matching-pages.css의 레이아웃은 그대로 유지한다. */
 .matching-page .workspace-intro .project-create-row { display:flex; justify-content:flex-end; margin-top:16px; }
 .matching-page .project-create-row .btn { display:inline-flex; align-items:center; padding:13px 19px; border:1px solid var(--burgundy,#570C28); border-radius:10px; background:var(--burgundy,#570C28); color:#fff; font-size:14px; font-weight:700; text-decoration:none; }
 .matching-page .project-create-row .btn:hover { background:var(--burgundy-hover,#75183C); }
 .matching-page .panel-list .card-actions a.btn { display:inline-flex; align-items:center; padding:9px 14px; border:1px solid var(--border,#DED8D2); border-radius:9px; background:#fff; color:var(--burgundy,#570C28); font-size:13px; font-weight:700; text-decoration:none; }
 .matching-page .panel-list .card-actions form { margin:0; }
 .matching-page .panel-list .card-actions button:disabled { opacity:.45; cursor:not-allowed; }
-.matching-page .demo-tools .demo-project { margin:12px 0 0; color:var(--text,#171717); font-size:13px; font-weight:700; }
-.matching-page .demo-tools .btn.primary { background:var(--burgundy,#570C28); border-color:var(--burgundy,#570C28); color:#fff; }
-.matching-page .demo-tools .btn.danger { color:#A33A49; border-color:#E5C6CD; }
 
 .matching-page .clickable-project {
     position: relative;
@@ -25,7 +21,6 @@
     inset: 0;
 }
 
-/* 내 프로젝트 상태별 색상 */
 .matching-page #project-list .card-head .status.status-achieved {
     background: #DCFCE7;
     color: #15803D;
@@ -43,7 +38,7 @@
     color: #1D4ED8;
     border-color: #93C5FD;
 }
-/* 매칭관리 상태별 색상 */
+
 .matching-page .status.match-accepted {
     background: #DCFCE7;
     color: #15803D;
@@ -66,7 +61,6 @@
     color: #6B7280;
 }
 
-/* 수락 및 거절 버튼 */
 .matching-page .card-actions button[name="decision"][value="ACCEPTED"] {
     background: #15803D;
     border-color: #15803D;
@@ -79,8 +73,6 @@
     color: #B91C1C;
 }
 
-
-/* 공개 대표 포트폴리오 링크 */
 .matching-page .matching-portfolio-link {
     display: inline-block;
     margin-top: 8px;
@@ -96,7 +88,6 @@
 .matching-page .matching-portfolio-link:hover { background: #F4EBEE; }
 .matching-page .portfolio-unavailable { color: #81786F; }
 
-/* 프로젝트 탐색 카드와 같은 색상으로 가로형 목록을 만든다. */
 .matching-page .panel-list .applied-project-card {
     display: grid;
     grid-template-columns: minmax(145px, 25%) minmax(0, 1fr);
@@ -148,7 +139,6 @@
     .matching-page .applied-thumb { flex-direction: row; align-items: center; }
 }
 
-/* 카드 전체의 대시보드 링크보다 종료 버튼을 위에 배치한다. */
 .matching-page .project-result-form { position: relative; z-index: 1; align-items: center; }
 .matching-page .project-result-form label { font-size: 13px; font-weight: 700; margin-right: 5px; }
 .matching-page .panel-list .project-result-form .result-success { background: #DCFCE7; color: #15803D; border: 1px solid #86EFAC; }
