@@ -19,7 +19,6 @@ import com.campusmatching.model.service.ConnectionManager;
 public class MatchingDAO {
     private final ConnectionManager connectionManager = new ConnectionManager();
 
-    // 제안 목록 조회는 JDBC를 사용한다. 지원 목록 조회는 MatchingMyBatisDAO에서 처리한다.
     public List<MatchingSummary> findByTab(long userId, String tab) throws SQLException {
         String sql;
         switch (tab) {
@@ -130,7 +129,6 @@ public class MatchingDAO {
         }
     }
 
-    // 수락 시 상태 변경과 팀원 등록을 하나의 트랜잭션으로 처리한다.
     public boolean updateDecision(long userId, long id, long projectId,
                                   String tab, String decision)
             throws SQLException {
@@ -152,7 +150,6 @@ public class MatchingDAO {
                 long ownerId;
                 int maxMembers;
 
-                // 동일 프로젝트의 동시 수락을 순서대로 처리하기 위해 프로젝트 행을 잠근다.
                 try (PreparedStatement pstmt = conn.prepareStatement(
                         "SELECT OWNER_ID, STATUS, MAX_MEMBERS FROM PROJECT WHERE PROJECT_ID = ? FOR UPDATE")) {
 
@@ -249,7 +246,6 @@ public class MatchingDAO {
                               long ownerId, int maxMembers)
             throws SQLException {
 
-        // 이미 참여 중이면 중복 등록하지 않는다. 탈퇴/방출 기록이 있으면 재가입 정책 협의가 필요하다.
         try (PreparedStatement pstmt = conn.prepareStatement(
                 "SELECT STATUS FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID = ?")) {
 
@@ -265,7 +261,6 @@ public class MatchingDAO {
             }
         }
 
-        // MAX_MEMBERS는 팀장 포함 인원. 팀장 행이 없어도 1명으로 계산한다.
         try (PreparedStatement pstmt = conn.prepareStatement(
                 "SELECT COUNT(*) FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID <> ? AND STATUS = 'A'")) {
 
