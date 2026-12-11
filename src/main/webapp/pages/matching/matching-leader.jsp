@@ -87,7 +87,19 @@
                   </c:choose></p>
                 </c:if>
               </div>
-              <div class="matching-person"><h3>${activeTab eq 'applicants' ? '지원자 정보' : activeTab eq 'sent' ? '제안받은 팀원' : activeTab eq 'applied' ? '프로젝트 정보' : '운영자 정보'}</h3><p class="person-name"><c:out value="${item.userName}" /></p><p><c:out value="${item.skills}" default="등록된 기술 없음" /></p><c:if test="${not empty item.position}"><p class="card-footnote"><c:out value="${item.position}" /></p></c:if></div>
+              <div class="matching-person"><h3>${activeTab eq 'applicants' ? '지원자 정보' : activeTab eq 'sent' ? '제안받은 팀원' : activeTab eq 'applied' ? '프로젝트 정보' : '운영자 정보'}</h3><p class="person-name"><c:out value="${item.userName}" /></p><p><c:out value="${item.skills}" default="등록된 기술 없음" /></p><c:if test="${not empty item.position}"><p class="card-footnote"><c:out value="${item.position}" /></p></c:if>
+                <c:choose>
+                  <c:when test="${item.publicPortfolioId gt 0}">
+                    <c:url var="portfolioUrl" value="/portfolios/detail">
+                      <c:param name="userId" value="${item.personId}" />
+                      <c:param name="portfolioIsMain" value="true" />
+                      <c:param name="from" value="matching-${activeTab}" />
+                    </c:url>
+                    <a class="matching-portfolio-link" href="<c:out value='${portfolioUrl}' />">포트폴리오 보기 ↗</a>
+                  </c:when>
+                  <c:otherwise><p class="portfolio-unavailable">공개된 대표 포트폴리오가 없습니다.</p></c:otherwise>
+                </c:choose>
+              </div>
             </article>
           </c:forEach>
         </c:otherwise>

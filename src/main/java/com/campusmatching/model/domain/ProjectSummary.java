@@ -1,6 +1,5 @@
 package com.campusmatching.model.domain;
 
-/** 내 프로젝트 목록 카드에 필요한 데이터만 담는 클래스. */
 public class ProjectSummary {
     private final long projectId;
     private final String title;
@@ -43,17 +42,22 @@ public class ProjectSummary {
     }
     public int getProgress() { return progress; }
     public boolean isDeletable() { return leader && "RECRUITING".equals(status); }
+    public boolean isStartable() {
+        return leader && "RECRUITING".equals(status);
+    }
+    public boolean isResultEditable() {
+        return leader && ("IN_PROGRESS".equals(status) || "COMPLETED".equals(status)
+                || "FAILED".equals(status)
+                || ("RECRUITING".equals(status) && "모집마감".equals(recruitmentLabel)));
+    }
     public String getRecruitmentLabel() {
-        if ("RECRUITING".equals(status)) return recruitmentLabel;
-        if ("FAILED".equals(status)) return "미달성";
-        if ("IN_PROGRESS".equals(status) || "COMPLETED".equals(status)) return "달성";
         return getStatusLabel();
     }
     public String getStatusLabel() {
         if ("RECRUITING".equals(status)) return recruitmentLabel;
         if ("IN_PROGRESS".equals(status)) return "진행중";
-        if ("COMPLETED".equals(status)) return "완료";
-        if ("FAILED".equals(status)) return "미달성";
+        if ("COMPLETED".equals(status)) return "성공";
+        if ("FAILED".equals(status)) return "실패";
         return status == null ? "상태 미설정" : status;
     }
 }

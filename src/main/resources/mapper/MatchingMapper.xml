@@ -21,7 +21,12 @@
         SELECT A.APPLICATION_ID AS ID,
                P.PROJECT_ID,
                P.TITLE,
-               U.USER_NAME,
+               NVL((SELECT MAX(PF.NICKNAME) FROM PROFILE PF
+                    WHERE PF.USER_ID = U.USER_ID), '닉네임 미등록') AS USER_NAME,
+               U.USER_ID AS PERSON_ID,
+               NVL((SELECT MAX(PT.PORTFOLIO_ID) FROM PORTFOLIO PT
+                    WHERE PT.OWNER_ID = U.USER_ID AND PT.IS_MAIN = 'Y'
+                      AND PT.IS_PUBLIC = 'Y' AND U.ACCOUNT_STATUS = 'A'), 0) AS PUBLIC_PORTFOLIO_ID,
                A.MESSAGE,
                <include refid="applicationStatusName"/> AS STATUS,
                (

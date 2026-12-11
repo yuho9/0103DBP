@@ -19,12 +19,15 @@ import com.campusmatching.model.service.ConnectionManager;
 public class MatchingDAO {
     private final ConnectionManager connectionManager = new ConnectionManager();
 
-    // 제안 목록 조회는 JDBC를 사용한다. 지원 목록 조회는 MatchingMyBatisDAO에서 처리한다.
     public List<MatchingSummary> findByTab(long userId, String tab) throws SQLException {
         String sql;
         switch (tab) {
         case "sent":
-            sql = "SELECT R.PROPOSAL_ID AS ID, P.PROJECT_ID, P.TITLE, U.USER_NAME, "
+            sql = "SELECT R.PROPOSAL_ID AS ID, P.PROJECT_ID, P.TITLE, "
+                + "NVL((SELECT MAX(PF.NICKNAME) FROM PROFILE PF WHERE PF.USER_ID = U.USER_ID), '닉네임 미등록') AS USER_NAME, "
+                + "U.USER_ID AS PERSON_ID, NVL((SELECT MAX(PT.PORTFOLIO_ID) FROM PORTFOLIO PT "
+                + "WHERE PT.OWNER_ID = U.USER_ID AND PT.IS_MAIN = 'Y' AND PT.IS_PUBLIC = 'Y' "
+                + "AND U.ACCOUNT_STATUS = 'A'), 0) AS PUBLIC_PORTFOLIO_ID, "
                 + "(SELECT LISTAGG(PS.SKILL_NAME, ', ' ON OVERFLOW TRUNCATE) WITHIN GROUP (ORDER BY PS.SKILL_NAME) FROM PROFILE PF JOIN PROFILE_SKILL PS ON PS.USER_ID = PF.USER_ID WHERE PF.USER_ID = U.USER_ID) AS SKILLS, (SELECT MAX(PF.DESIRED_POSITION) FROM PROFILE PF WHERE PF.USER_ID = U.USER_ID) AS POSITION, "
                 + "R.MESSAGE, R.STATUS, R.PROPOSED_AT AS REQUEST_DATE, P.STATUS AS PROJECT_STATUS "
                 + "FROM PROPOSAL R JOIN PROJECT P ON R.PROJECT_ID = P.PROJECT_ID "
@@ -32,7 +35,8 @@ public class MatchingDAO {
                 + "WHERE P.OWNER_ID = ? ORDER BY R.PROPOSED_AT DESC, R.PROPOSAL_ID DESC";
             break;
         case "received":
-            sql = "SELECT R.PROPOSAL_ID AS ID, P.PROJECT_ID, P.TITLE, U.USER_NAME, "
+            sql = "SELECT R.PROPOSAL_ID AS ID, P.PROJECT_ID, P.TITLE, "
+                + "NVL((SELECT MAX(PF.NICKNAME) FROM PROFILE PF WHERE PF.USER_ID = U.USER_ID), '닉네임 미등록') AS USER_NAME, "
                 + "(SELECT LISTAGG(PS.SKILL_NAME, ', ' ON OVERFLOW TRUNCATE) WITHIN GROUP (ORDER BY PS.SKILL_NAME) FROM PROFILE PF JOIN PROFILE_SKILL PS ON PS.USER_ID = PF.USER_ID WHERE PF.USER_ID = U.USER_ID) AS SKILLS, (SELECT MAX(PF.DESIRED_POSITION) FROM PROFILE PF WHERE PF.USER_ID = U.USER_ID) AS POSITION, "
                 + "R.MESSAGE, R.STATUS, R.PROPOSED_AT AS REQUEST_DATE, P.STATUS AS PROJECT_STATUS "
                 + "FROM PROPOSAL R JOIN PROJECT P ON R.PROJECT_ID = P.PROJECT_ID "
@@ -80,6 +84,10 @@ public class MatchingDAO {
 
                     item.setSkills(rs.getString("SKILLS"));
                     item.setPosition(rs.getString("POSITION"));
+                    if ("sent".equals(tab)) {
+                        item.setPersonId(rs.getLong("PERSON_ID"));
+                        item.setPublicPortfolioId(rs.getLong("PUBLIC_PORTFOLIO_ID"));
+                    }
 
                     list.add(item);
                 }
@@ -121,7 +129,6 @@ public class MatchingDAO {
         }
     }
 
-    // 수락 시 상태 변경과 팀원 등록을 하나의 트랜잭션으로 처리한다.
     public boolean updateDecision(long userId, long id, long projectId,
                                   String tab, String decision)
             throws SQLException {
@@ -143,7 +150,6 @@ public class MatchingDAO {
                 long ownerId;
                 int maxMembers;
 
-                // 동일 프로젝트의 동시 수락을 순서대로 처리하기 위해 프로젝트 행을 잠근다.
                 try (PreparedStatement pstmt = conn.prepareStatement(
                         "SELECT OWNER_ID, STATUS, MAX_MEMBERS FROM PROJECT WHERE PROJECT_ID = ? FOR UPDATE")) {
 
@@ -240,7 +246,6 @@ public class MatchingDAO {
                               long ownerId, int maxMembers)
             throws SQLException {
 
-        // 이미 참여 중이면 중복 등록하지 않는다. 탈퇴/방출 기록이 있으면 재가입 정책 협의가 필요하다.
         try (PreparedStatement pstmt = conn.prepareStatement(
                 "SELECT STATUS FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID = ?")) {
 
@@ -256,7 +261,6 @@ public class MatchingDAO {
             }
         }
 
-        // MAX_MEMBERS는 팀장 포함 인원. 팀장 행이 없어도 1명으로 계산한다.
         try (PreparedStatement pstmt = conn.prepareStatement(
                 "SELECT COUNT(*) FROM PROJECT_MEMBER WHERE PROJECT_ID = ? AND USER_ID <> ? AND STATUS = 'A'")) {
 
