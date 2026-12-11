@@ -18,6 +18,9 @@ public class HomeRecommendationDAO {
 
     private static final String NAMESPACE = "com.campusmatching.model.mapper.HomeRecommendationMapper";
 
+    private final AchievementDAO achievementDAO =
+            new AchievementDAO();
+    
     public List<Map<String, Object>> recommendProjects(Long userId, int limit)
             throws SQLException {
         try (SqlSession session = MyBatisUtil.openSession()) {
@@ -30,6 +33,8 @@ public class HomeRecommendationDAO {
                 project.put("categoryName", "PROJECT");
                 project.put("tags", List.of());
                 project.put("scrapped", false);
+                long ownerId = ((Number) project.get("ownerId")).longValue();
+                project.put("achievementScore", calculateAchievementScore(ownerId));
             }
 
             return rank(projects, interests, limit);
@@ -58,6 +63,9 @@ public class HomeRecommendationDAO {
                     scrapped = scrapCount != null && scrapCount > 0;
                 }
                 member.put("scrapped", scrapped);
+                member.put("achievementScore", calculateAchievementScore(memberId));
+                
+                
             }
 
             return rank(members, interests, limit);
@@ -74,6 +82,22 @@ public class HomeRecommendationDAO {
             if (description != null) append(interests, description.toString());
         }
         return interests.toString();
+    }
+    
+    private int calculateAchievementScore(long userId)
+            throws SQLException {
+
+        int projectCount =
+            achievementDAO.countSuccessfulProjects(userId);
+
+        int missionCount =
+            achievementDAO.countCompletedMissions(userId);
+
+        int scrapCount =
+            achievementDAO.countReceivedScraps(userId);
+
+        int score = projectCount * 3 + missionCount * 2 + scrapCount;
+        return Math.min(score, 10);
     }
 
     private List<Map<String, Object>> rank(
@@ -95,7 +119,13 @@ public class HomeRecommendationDAO {
             }
             Set<String> candidateWords = tokenize(content.toString());
             candidateWords.retainAll(interestWords);
-            item.put("recommendationScore", candidateWords.size());
+            int keywordScore = candidateWords.size() * 5;
+
+            int achievementScore =
+                ((Number) item.getOrDefault("achievementScore", 0))
+                    .intValue();
+
+            item.put("recommendationScore", keywordScore + achievementScore);
         }
 
         items.sort(Comparator.comparingInt(
