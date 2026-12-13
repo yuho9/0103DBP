@@ -18,7 +18,7 @@ public class MemberScrapController implements Controller {
     @Override
     public String execute(HttpServletRequest request, HttpServletResponse response) throws Exception {
 
-        if (!"POST".equals(request.getMethod())) {          // 스크랩은 POST 만 허용
+        if (!"POST".equals(request.getMethod())) {          
             response.sendError(HttpServletResponse.SC_METHOD_NOT_ALLOWED);
             return null;
         }
@@ -37,7 +37,7 @@ public class MemberScrapController implements Controller {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return null;
         }
-        if (targetUserId == userId) {                    // 자기 자신은 스크랩할 수 없음
+        if (targetUserId == userId) {                
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
             return null;
         }
