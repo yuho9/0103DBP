@@ -1,6 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" isErrorPage="true" %>
 <%!
-    // 출력값 HTML 이스케이프 (XSS 방지)
     private static String esc(String s) {
         if (s == null) return "";
         return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
@@ -8,7 +7,6 @@
     }
 %>
 <%
-    // ===== 오류 정보 수집 (Tomcat 9 이하: javax / Tomcat 10 이상: jakarta 모두 대응) =====
     Object codeAttr = request.getAttribute("javax.servlet.error.status_code");
     if (codeAttr == null) codeAttr = request.getAttribute("jakarta.servlet.error.status_code");
     int statusCode = (codeAttr instanceof Integer) ? (Integer) codeAttr : 500;
@@ -17,7 +15,6 @@
     if (uriAttr == null) uriAttr = request.getAttribute("jakarta.servlet.error.request_uri");
     String requestUri = (uriAttr != null) ? uriAttr.toString() : "";
 
-    // 개발 중에만 true 로 바꿔서 예외 메시지를 확인하세요. (운영 환경에서는 반드시 false)
     final boolean SHOW_DEBUG = false;
 
     String title, desc;
